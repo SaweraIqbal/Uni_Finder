@@ -54,11 +54,11 @@ const card = 'rounded-2xl border border-slate-200 bg-white shadow-sm';
 
 function StatCard({ icon: Icon, label, value, hint }) {
   return (
-    <div className={`${card} p-5`}>
+    <div className={`${card} p-4 sm:p-5`}>
       <div className="grid h-10 w-10 place-items-center rounded-xl bg-orange-50 text-[#ff6a00]">
         <Icon size={18} />
       </div>
-      <p className="mt-5 text-sm font-medium text-slate-500">{label}</p>
+      <p className="mt-4 text-sm font-medium text-slate-500 sm:mt-5">{label}</p>
       <p className="mt-1 text-2xl font-bold">{value}</p>
       <p className="mt-1 text-xs text-slate-500">{hint}</p>
     </div>
@@ -71,7 +71,7 @@ function ReadinessCard({ data }) {
     percent >= 100 ? 'Complete' : percent >= 60 ? 'Almost there' : 'Getting started';
 
   return (
-    <div className="relative rounded-2xl border border-orange-100 bg-orange-50 p-5 shadow-sm">
+    <div className="relative rounded-2xl border border-orange-100 bg-orange-50 p-4 shadow-sm sm:p-5">
       <div className="flex items-start justify-between">
         <div className="grid h-10 w-10 place-items-center rounded-xl bg-white text-[#ff6a00] shadow-sm">
           <Check size={18} />
@@ -102,7 +102,89 @@ function ReadinessCard({ data }) {
   );
 }
 
-export default function OverviewSection({ data, onNavigate }) {
+function CampusVisibility({ data }) {
+  const { radiusKm = 5, hasLocation, approved, campuses = [] } = data;
+
+  return (
+    <section className={`${card} p-4 sm:p-6`}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="font-semibold">Campus visibility</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Your map pin decides this automatically. Campuses whose Hostels tab
+            shows this hostel appear below.
+          </p>
+        </div>
+        <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+          Within {radiusKm} km
+        </span>
+      </div>
+
+      {!hasLocation ? (
+        <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+          Add your map pin in Hostel Profile to see which campuses will show
+          this hostel.
+        </p>
+      ) : campuses.length === 0 ? (
+        <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+          No campus is within {radiusKm} km of your map pin yet.
+        </p>
+      ) : (
+        <>
+          <ul className="mt-4 divide-y divide-slate-100">
+            {campuses.map((campus) => {
+              const badge = campus.visible
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'bg-amber-50 text-amber-700';
+              const label = campus.visible
+                ? 'Visible'
+                : !campus.hosted
+                  ? 'Hostel tab off'
+                  : !approved
+                    ? 'After approval'
+                    : 'Details pending';
+
+              return (
+                <li
+                  key={campus.id}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3"
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600">
+                    <Building2 size={16} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-slate-800">
+                      {campus.name}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {[campus.university_name, campus.city]
+                        .filter(Boolean)
+                        .join(' · ') || 'Campus'}
+                      {campus.distance_km != null &&
+                        ` · ${campus.distance_km} km away`}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${badge}`}
+                  >
+                    {label}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {!approved && (
+            <p className="mt-3 text-xs text-slate-500">
+              This hostel will start appearing after the super admin approves it.
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+export default function OverviewSection({ data, onNavigate, campusVisibility }) {
   const s = STATUS[data.status] ?? STATUS.pending_approval;
   const StatusIcon = s.icon;
   const isCampus = data.hostelType === 'campus';
@@ -122,7 +204,7 @@ export default function OverviewSection({ data, onNavigate }) {
   return (
     <div className="space-y-8">
 
-      <div className={`flex flex-wrap items-center gap-4 rounded-2xl border p-5 ${s.banner}`}>
+      <div className={`flex flex-wrap items-center gap-4 rounded-2xl border p-4 sm:p-5 ${s.banner}`}>
         <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${s.iconBox}`}>
           <StatusIcon size={20} />
         </div>
@@ -137,7 +219,7 @@ export default function OverviewSection({ data, onNavigate }) {
         </div>
         <button
           onClick={() => onNavigate('preview')}
-          className="flex items-center gap-1 text-sm font-medium text-slate-800 hover:underline"
+          className="flex w-full items-center gap-1 text-sm font-medium text-slate-800 hover:underline sm:w-auto"
         >
           See public preview <ChevronRight size={16} />
         </button>
@@ -194,8 +276,12 @@ export default function OverviewSection({ data, onNavigate }) {
         </div>
       </section>
 
+      {!isCampus && campusVisibility && (
+        <CampusVisibility data={campusVisibility} />
+      )}
+
       <section className="grid gap-4 lg:grid-cols-[1fr_320px]">
-        <div className={`${card} p-6`}>
+        <div className={`${card} p-4 sm:p-6`}>
           <h2 className="font-semibold">Required details</h2>
           <p className="text-sm text-slate-500">
             Your listing stays hidden from students until these mandatory profile and listing details are complete.
@@ -239,7 +325,7 @@ export default function OverviewSection({ data, onNavigate }) {
           </div>
         </div>
 
-        <div className="flex flex-col rounded-2xl bg-[#0f1729] p-6 text-white">
+        <div className="flex flex-col rounded-2xl bg-[#0f1729] p-4 text-white sm:p-6">
           <PencilLine size={20} className="text-[#ff6a00]" />
           <h2 className="mt-4 font-semibold">
             {data.status === 'live' ? 'See what students see' : 'Finish to go live'}
