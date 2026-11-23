@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { FiArrowRight, FiCheckCircle, FiX, FiClock } from "react-icons/fi";
 
-import searchIcon from "../../assets/search.png";
-import compareIcon from "../../assets/compare.png";
-import profileIcon from "../../assets/profile.png";
-import hostelIcon from "../../assets/hostel.png";
-import budgetIcon from "../../assets/budget.png";
+import searchIcon from "../../../assets/search.png";
+import compareIcon from "../../../assets/compare.png";
+import profileIcon from "../../../assets/profile.png";
+import hostelIcon from "../../../assets/hostel.png";
+import budgetIcon from "../../../assets/budget.png";
 
 const features = [
   {
@@ -92,11 +92,11 @@ export default function Features() {
       id="features"
       className="bg-gradient-to-b from-white via-orange-50/20 to-white py-10 relative overflow-hidden"
     >
-      {/* Decorative Background */}
+
       <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-orange-100/40 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
-        {/* Header */}
+
         <div className="text-center mb-16">
           <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase bg-orange-100 text-orange-600 px-4 py-1.5 rounded-full mb-4">
             <span className="w-2 h-2 rounded-full bg-orange-500 animate-ping" />
@@ -115,7 +115,6 @@ export default function Features() {
           </p>
         </div>
 
-        {/* Cards Grid / Scrollable Area */}
         <div className="relative">
           <div className="flex gap-6 overflow-x-auto pb-6 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {features.map((feature) => (
@@ -128,7 +127,7 @@ export default function Features() {
                     : "border-gray-100 hover:border-orange-200"
                 }`}
               >
-                {/* Top Icon & Eyebrow Section */}
+
                 <div
                   className={`relative h-44 overflow-hidden flex flex-col items-center justify-center border-b ${
                     feature.isComingSoon
@@ -159,7 +158,6 @@ export default function Features() {
                   </span>
                 </div>
 
-                {/* Content Section */}
                 <div className="p-6 flex flex-col flex-grow justify-between">
                   <div>
                     <h3
@@ -176,7 +174,6 @@ export default function Features() {
                     </p>
                   </div>
 
-                  {/* Interactive Hover Link */}
                   <div
                     className={`flex items-center gap-2 text-sm font-semibold pt-4 border-t mt-auto ${
                       feature.isComingSoon
@@ -198,11 +195,10 @@ export default function Features() {
         </div>
       </div>
 
-      {/* Feature Detail Modal */}
       {selectedFeature && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
           <div className="relative bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-orange-100 overflow-hidden">
-            {/* Modal Header */}
+
             <div
               className={`relative h-32 overflow-hidden flex items-center justify-center border-b ${
                 selectedFeature.isComingSoon
@@ -227,7 +223,6 @@ export default function Features() {
                 <FiX className="w-5 h-5" />
               </button>
 
-              {/* Coming Soon badge in modal */}
               {selectedFeature.isComingSoon && (
                 <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-gray-500 bg-gray-100 px-3 py-1.5 rounded-full">
                   <FiClock className="w-3 h-3" />
@@ -236,7 +231,6 @@ export default function Features() {
               )}
             </div>
 
-            {/* Modal Body */}
             <div className="p-4">
               <div className="flex flex-col mb-4">
                 <span className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">

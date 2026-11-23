@@ -7,6 +7,7 @@ import {
   FiChevronRight,
   FiClock,
 } from "react-icons/fi";
+import { User, Venus } from "lucide-react";
 
 const hostels = [];
 
@@ -22,7 +23,7 @@ function HostelCard({ hostel, onViewDetails }) {
 
   return (
     <article className="min-w-[280px] max-w-[280px] bg-white rounded-xl overflow-hidden border border-gray-100 hover:border-orange-200 hover:shadow-lg hover:shadow-orange-100/50 hover:-translate-y-1.5 transition-all duration-300 scroll-snap-align-start flex flex-col group">
-      {/* Image */}
+
       <div className="relative h-44 overflow-hidden bg-slate-100">
         <img
           src={hostel.image}
@@ -31,13 +32,11 @@ function HostelCard({ hostel, onViewDetails }) {
           loading="lazy"
         />
 
-        {/* Distance badge — top right */}
         <span className="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur-sm text-gray-700 text-[10px] font-bold px-2.5 py-1 rounded-full shadow flex items-center gap-1">
           <FiMapPin className="text-orange-500" style={{ width: "10px", height: "10px" }} />
           {hostel.distance}
         </span>
 
-        {/* Gender badge — bottom left */}
         <span
           className={
             "absolute bottom-2.5 left-2.5 " +
@@ -46,40 +45,14 @@ function HostelCard({ hostel, onViewDetails }) {
           }
         >
           {hostel.gender === "Girls Hostel" ? (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              style={{ width: "12px", height: "12px" }}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="8" r="5" />
-              <path d="M12 13v8" />
-              <path d="M9 18h6" />
-            </svg>
+            <Venus style={{ width: "12px", height: "12px" }} strokeWidth={2.5} />
           ) : (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              style={{ width: "12px", height: "12px" }}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="7" r="4" />
-              <path d="M5.5 21v-2a6 6 0 0 1 13 0v2" />
-            </svg>
+            <User style={{ width: "12px", height: "12px" }} strokeWidth={2.5} />
           )}
           {hostel.gender}
         </span>
       </div>
 
-      {/* Content */}
       <div className="p-4 flex flex-col flex-1">
         <h3 className="font-semibold text-gray-800 text-[15px] leading-snug line-clamp-2 mb-1.5 group-hover:text-orange-600 transition-colors duration-200">
           {hostel.name}
@@ -93,7 +66,6 @@ function HostelCard({ hostel, onViewDetails }) {
           <span className="line-clamp-1">{hostel.location}</span>
         </div>
 
-        {/* Fee range */}
         <div className="flex items-center justify-between mb-3">
           <div>
             <span className="text-lg font-extrabold text-orange-600">
@@ -103,7 +75,6 @@ function HostelCard({ hostel, onViewDetails }) {
           </div>
         </div>
 
-        {/* Amenities */}
         <div className="flex flex-wrap gap-1 mb-3">
           {hostel.amenities.slice(0, 2).map(function (amenity, idx) {
             return (
@@ -165,7 +136,7 @@ export default function HostelCarousel() {
   return (
     <section className="py-10 bg-gray-50 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6">
-        {/* Header */}
+
         <div className="mb-5 flex justify-between items-end">
           <div>
             <p className="text-xs font-semibold text-orange-500 uppercase tracking-widest mb-1">
@@ -196,7 +167,6 @@ export default function HostelCarousel() {
           Verified hostels near this campus with transparent pricing, real photos, and direct booking.
         </p>
 
-        {/* Carousel */}
         <div
           ref={trackRef}
           className="flex gap-3.5 overflow-x-auto pb-4 [scroll-snap-type:x_mandatory] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
@@ -206,7 +176,6 @@ export default function HostelCarousel() {
           ))}
         </div>
 
-        {/* Trust badges */}
         <div className="mt-6 flex flex-wrap items-center gap-4">
           {["Physically Audited", "Zero Commission", "Real Photos", "Mess Menus Available"].map(
             function (badge, idx) {
@@ -227,7 +196,6 @@ export default function HostelCarousel() {
         </div>
       </div>
 
-      {/* Coming Soon Modal */}
       {showModal && selectedHostel && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"

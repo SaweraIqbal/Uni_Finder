@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { LogOut, UserRound } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
-import { setFlash } from "../../utils/flash";
+import { useAuth } from "../../features/auth/AuthContext";
+import { setFlash } from "../utils/flash";
 import logo from "../../assets/Logo.png";
 
 export default function Navbar() {
@@ -17,7 +17,6 @@ export default function Navbar() {
 
   const isLandingPage = location.pathname === "/";
 
-  // Close mobile menu on route change
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
@@ -44,7 +43,7 @@ export default function Navbar() {
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center gap-3 min-w-0">
-        {/* Logo */}
+
         <div
           className="flex items-center gap-1 cursor-pointer shrink-0"
           onClick={() => navigate("/")}
@@ -59,7 +58,6 @@ export default function Navbar() {
           </h1>
         </div>
 
-        {/* Desktop Nav Links (Only on landing page, lg+) */}
         {isLandingPage && (
           <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
             {navLinks.map((link) => (
@@ -74,10 +72,9 @@ export default function Navbar() {
           </nav>
         )}
 
-        {/* Right side: auth + mobile hamburger */}
         <div className="flex items-center gap-2 sm:gap-3">
           {user ? (
-            /* LOGGED IN */
+
             <div className="flex items-center gap-3" ref={dropdownRef}>
               <span className="text-sm text-gray-600 hidden sm:block">
                 Hi, {user.name}
@@ -134,7 +131,7 @@ export default function Navbar() {
               </div>
             </div>
           ) : (
-            /* LOGGED OUT — desktop auth buttons */
+
             <div className="hidden sm:flex items-center gap-2 sm:gap-3">
               <button
                 onClick={() => navigate("/login")}
@@ -189,7 +186,6 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* Hamburger — visible on mobile (< sm) when not logged in, or always for nav links on < lg */}
           {(isLandingPage || !user) && (
             <button
               onClick={() => setMobileMenuOpen((o) => !o)}
@@ -204,10 +200,9 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-gray-100 bg-white px-4 py-4 space-y-1 shadow-md">
-          {/* Nav links (only landing page) */}
+
           {isLandingPage && navLinks.map((link) => (
             <a
               key={link.name}
@@ -219,7 +214,6 @@ export default function Navbar() {
             </a>
           ))}
 
-          {/* Auth buttons for logged-out users on mobile */}
           {!user && (
             <div className="pt-3 border-t border-gray-100 space-y-2 sm:hidden">
               <button

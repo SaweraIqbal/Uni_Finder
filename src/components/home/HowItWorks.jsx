@@ -85,24 +85,21 @@ export default function HowItWorks() {
 
   const currentStep = steps[activeStep];
 
-  // Function to check if user is logged in
-  // Note: Adjust this based on how you store auth state (e.g., Context, Redux, or localStorage)
   const isAuthenticated = () => {
-    return localStorage.getItem("token"); // Assuming you save a JWT token on login
+    return localStorage.getItem("token");
   };
 
   const handleActionClick = () => {
-    // Special condition for Step 1
+
     if (currentStep.id === 1) {
       if (isAuthenticated()) {
-        navigate("/profile"); // Logged in users go to profile
+        navigate("/profile");
       } else {
-        navigate("/signup/student"); // Guests go to signup
+        navigate("/signup/student");
       }
       return;
     }
 
-    // Default behavior for other steps
     if (currentStep.actionRoute.startsWith("/#")) {
       const id = currentStep.actionRoute.replace("/#", "");
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -116,12 +113,12 @@ export default function HowItWorks() {
       id="how-it-works"
       className="bg-slate-900 text-white py-10 relative overflow-hidden"
     >
-      {/* Glow Effects */}
+
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute bottom-10 right-10 w-96 h-96 bg-amber-500/10 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
-        {/* Header */}
+
         <div className="text-center mb-16">
           <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase bg-orange-500/20 text-orange-400 border border-orange-500/30 px-4 py-1.5 rounded-full mb-4">
             <FiZap className="w-3.5 h-3.5" />
@@ -139,7 +136,6 @@ export default function HowItWorks() {
           </p>
         </div>
 
-        {/* Step Numbers & Connector Line */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12 relative">
           {steps.map((s, idx) => {
             const isActive = activeStep === idx;
@@ -186,7 +182,6 @@ export default function HowItWorks() {
                   {s.shortDesc}
                 </p>
 
-                {/* Progress bar line under button */}
                 <div className="w-full bg-slate-700/50 h-1 rounded-full mt-4 overflow-hidden">
                   <div
                     className={`h-full bg-orange-500 transition-all duration-500 ${
@@ -199,10 +194,9 @@ export default function HowItWorks() {
           })}
         </div>
 
-        {/* Active Step Interactive Showcase Card */}
         <div className="bg-slate-800/80 border border-slate-700/80 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl transition-all duration-500">
           <div className="grid lg:grid-cols-12 gap-8 items-center">
-            {/* Left Content */}
+
             <div className="lg:col-span-7 space-y-5">
               <div className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-lg bg-orange-500/10 text-orange-400 border border-orange-500/20">
                 <FiShield className="w-3.5 h-3.5 text-orange-400" />
@@ -244,7 +238,6 @@ export default function HowItWorks() {
               </div>
             </div>
 
-            {/* Right Visual Box - Simplified & Cleaned */}
             <div className="lg:col-span-5">
               <div
                 className={`relative rounded-2xl p-6 bg-gradient-to-br ${currentStep.previewBg} border border-slate-700/80 space-y-4 h-full flex flex-col justify-center`}
@@ -264,7 +257,6 @@ export default function HowItWorks() {
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
                 </div>
 
-                {/* Progress Bar - Cleaned up */}
                 <div className="bg-slate-900/90 p-4 rounded-xl border border-slate-700">
                   <div className="flex justify-between text-xs text-gray-400 mb-2">
                     <span>Overall Progress</span>
@@ -280,7 +272,6 @@ export default function HowItWorks() {
                   </div>
                 </div>
 
-                {/* Interactive Navigation controls */}
                 <div className="flex justify-between items-center pt-2">
                   <button
                     disabled={activeStep === 0}

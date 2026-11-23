@@ -1,37 +1,25 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { listUniversities, searchDistinctPrograms } from "../../api/university";
+import { ArrowRight, Check, ChevronDown, MapPin, X } from "lucide-react";
+import { listUniversities, searchDistinctPrograms } from "../../features/university/api/university";
 import { PAKISTAN_CITIES, FEATURED_CITIES } from "../../data/pakistan_cities";
-
-/* --- Shared icons ---------------------------------------------------------- */
 const ChevronIcon = ({ isOpen }) => (
-  <svg className={`w-4 h-4 text-gray-400 transition-transform duration-300 shrink-0 ${isOpen ? "rotate-180" : ""}`}
-    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-  </svg>
+  <ChevronDown
+    className={`w-4 h-4 text-gray-400 transition-transform duration-300 shrink-0 ${isOpen ? "rotate-180" : ""}`}
+  />
 );
 
 const CheckIcon = () => (
-  <svg className="w-4 h-4 text-orange-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
-  </svg>
+  <Check className="w-4 h-4 text-orange-500 shrink-0" strokeWidth={3} />
 );
 
 const PinIcon = () => (
-  <svg className="w-3 h-3 text-gray-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
-      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-  </svg>
+  <MapPin className="w-3 h-3 text-gray-300 shrink-0" />
 );
 
 function ArrowIcon() {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-      <path fillRule="evenodd"
-        d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z"
-        clipRule="evenodd" />
-    </svg>
+    <ArrowRight className="h-4 w-4" />
   );
 }
 
@@ -178,7 +166,6 @@ function ProgramAutocomplete({
 function CityField({ value, onChange, setActiveDropdown, isOpen, onOpen, borderClass }) {
   const inputRef = useRef(null);
 
-  // Filter cities based on what the user has typed
   const q = value.trim().toLowerCase();
   const filtered = q
     ? PAKISTAN_CITIES.filter((c) => c.toLowerCase().includes(q))
@@ -198,7 +185,7 @@ function CityField({ value, onChange, setActiveDropdown, isOpen, onOpen, borderC
 
   return (
     <div className={`flex-1 relative ${borderClass}`}>
-      {/* Input trigger */}
+
       <div className="w-full h-full px-5 py-2.5 flex flex-col items-start justify-center">
         <span className={`text-[10px] font-bold uppercase tracking-wider mb-0.5 transition-colors ${isOpen ? "text-orange-500" : "text-gray-400"}`}>
           City
@@ -210,7 +197,7 @@ function CityField({ value, onChange, setActiveDropdown, isOpen, onOpen, borderC
             value={value}
             onChange={(e) => {
               onChange(e.target.value);
-              onOpen();           // open dropdown as user types
+              onOpen();
             }}
             onFocus={onOpen}
             placeholder="Select / Type City…"
@@ -219,9 +206,7 @@ function CityField({ value, onChange, setActiveDropdown, isOpen, onOpen, borderC
           {value ? (
             <button type="button" onClick={handleClear}
               className="text-gray-300 hover:text-gray-500 transition-colors shrink-0">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <X className="w-3.5 h-3.5" />
             </button>
           ) : (
             <ChevronIcon isOpen={isOpen} />
@@ -229,7 +214,6 @@ function CityField({ value, onChange, setActiveDropdown, isOpen, onOpen, borderC
         </div>
       </div>
 
-      {/* Dropdown list */}
       {isOpen && filtered.length > 0 && (
         <>
           <div className="absolute top-full left-0 right-0 h-2 z-10" />
@@ -281,15 +265,12 @@ function MobileCityField({ value, onChange, setActiveDropdown, isOpen, onOpen, h
           {value && (
             <button type="button" onClick={() => { onChange(""); setActiveDropdown(null); }}
               className="text-gray-300 hover:text-gray-500 transition-colors shrink-0">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <X className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Inline expanding list */}
       {isOpen && filtered.length > 0 && (
         <div className="border-t border-gray-100">
           {!q && (
@@ -406,7 +387,6 @@ function SearchBar({ searchValues, onSearchChange, resultsPath = "/homepage" }) 
   const programDebounceRef = useRef(null);
   const programRequestRef = useRef(0);
 
-  // Fetch university names on mount
   useEffect(() => {
     (async () => {
       try {
@@ -420,7 +400,6 @@ function SearchBar({ searchValues, onSearchChange, resultsPath = "/homepage" }) 
     })();
   }, []);
 
-  // Debounced program catalog search
   const fetchPrograms = useCallback((q) => {
     if (programDebounceRef.current) clearTimeout(programDebounceRef.current);
     const requestId = ++programRequestRef.current;
@@ -448,7 +427,6 @@ function SearchBar({ searchValues, onSearchChange, resultsPath = "/homepage" }) 
     programRequestRef.current += 1;
   }, []);
 
-  // Close all dropdowns on outside click
   useEffect(() => {
     const handler = (e) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
@@ -489,7 +467,6 @@ function SearchBar({ searchValues, onSearchChange, resultsPath = "/homepage" }) 
       {/* -- Desktop pill (md+) -- */}
       <div className="hidden md:flex bg-white rounded-full shadow-xl shadow-black/10 border border-gray-100 p-1 items-stretch">
 
-        {/* Program — live search */}
         <div className="flex-1 relative border-r border-gray-100">
           <div className="w-full h-full px-5 py-2.5 flex flex-col items-start justify-center">
             <label htmlFor="program-input" className="text-[10px] font-bold uppercase tracking-wider mb-0.5 text-gray-400">Program</label>
@@ -507,7 +484,6 @@ function SearchBar({ searchValues, onSearchChange, resultsPath = "/homepage" }) 
           </div>
         </div>
 
-        {/* City — type-to-filter from 127 Pakistan cities */}
         <CityField
           value={city}
           onChange={(val) => onSearchChange((prev) => ({ ...prev, city: val }))}
@@ -517,7 +493,6 @@ function SearchBar({ searchValues, onSearchChange, resultsPath = "/homepage" }) 
           borderClass="border-r border-gray-100"
         />
 
-        {/* University — click dropdown */}
         <DropdownField
           label="University"
           value={university}
@@ -539,7 +514,6 @@ function SearchBar({ searchValues, onSearchChange, resultsPath = "/homepage" }) 
       {/* -- Mobile stacked card -- */}
       <div className="flex flex-col md:hidden bg-white rounded-2xl shadow-xl shadow-black/10 border border-gray-100 overflow-hidden">
 
-        {/* Program */}
         <div className="border-b border-gray-100 relative">
           <div className="w-full px-4 py-3.5 flex flex-col items-start">
             <label htmlFor="program-input-mobile" className="text-[10px] font-bold uppercase tracking-wider mb-1 text-gray-400">Program</label>
@@ -558,7 +532,6 @@ function SearchBar({ searchValues, onSearchChange, resultsPath = "/homepage" }) 
           </div>
         </div>
 
-        {/* City — mobile type-to-filter */}
         <MobileCityField
           value={city}
           onChange={(val) => onSearchChange((prev) => ({ ...prev, city: val }))}
@@ -568,7 +541,6 @@ function SearchBar({ searchValues, onSearchChange, resultsPath = "/homepage" }) 
           hasBorder
         />
 
-        {/* University */}
         <MobileDropdownField
           label="University"
           value={university}

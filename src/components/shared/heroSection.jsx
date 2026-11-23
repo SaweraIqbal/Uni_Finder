@@ -1,12 +1,13 @@
 import { useRef, useState, useEffect } from "react";
-import { API } from "../../api/client";
+import { Check, ChevronUp, Heart, Plus } from "lucide-react";
+import { API } from "../api/client";
+import { API } from "../../shared/api/client";
 
 const DEFAULT_BANNER =
   "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1800&auto=format&fit=crop&q=80";
 const DEFAULT_LOGO =
   "https://ui-avatars.com/api/?name=U&background=f97316&color=fff&size=128&bold=true";
 
-/** Map raw sector values → display label. */
 export function sectorLabel(sector) {
   const s = (sector ?? "").toString().toLowerCase().trim();
   if (s === "government" || s === "govt" || s === "govt." || s === "public")
@@ -32,10 +33,8 @@ export default function HeroSection({ university, onCompare, isWishlisted, onWis
   const hecRank   = university?.hec_rank ?? university?.ranking;
   const sector    = sectorLabel(university?.university_type ?? university?.sector);
 
-  // sync external wishlist state
   useEffect(() => { setWished(isWishlisted ?? false); }, [isWishlisted]);
 
-  // parallax
   useEffect(() => {
     const onScroll = () => setScrollY(window.scrollY);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -57,7 +56,7 @@ export default function HeroSection({ university, onCompare, isWishlisted, onWis
       style={{ height: "320px" }}
       aria-label="University hero banner"
     >
-      {/* ── Parallax background image ── */}
+
       <div
         ref={bannerRef}
         className="absolute will-change-transform"
@@ -70,7 +69,6 @@ export default function HeroSection({ university, onCompare, isWishlisted, onWis
         aria-hidden="true"
       />
 
-      {/* ── Dark gradient overlay (bottom-heavy) ── */}
       <div
         className="absolute inset-0"
         style={{
@@ -80,11 +78,9 @@ export default function HeroSection({ university, onCompare, isWishlisted, onWis
         aria-hidden="true"
       />
 
-      {/* ── Content layer ── */}
       <div className="relative z-10 h-full flex flex-col">
 
-        {/* Top-right: Add to Compare + Wishlist */}
-        {/* <div className="flex justify-end px-6 pt-5 gap-3">
+        <div className="flex justify-end px-6 pt-5 gap-3">
           <button
             onClick={onCompare}
             className="
@@ -97,10 +93,7 @@ export default function HeroSection({ university, onCompare, isWishlisted, onWis
             "
             aria-label="Add this university to compare"
           >
-          
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
+            <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
             Add to Compare
           </button>
 
@@ -117,36 +110,27 @@ export default function HeroSection({ university, onCompare, isWishlisted, onWis
             aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
             aria-pressed={wished}
           >
-            <svg
-              width="16" height="16" viewBox="0 0 24 24"
+            <Heart
+              size={16}
               fill={wished ? "#f97316" : "none"}
               stroke={wished ? "#f97316" : "white"}
-              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
               aria-hidden="true"
-            >
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
+            />
           </button>
         </div> */}
 
-        {/* Bottom: pills + logo + title */}
         <div className="mt-auto">
           <div className="max-w-6xl mx-auto w-full px-6 pb-20">
 
-            {/* Badge pills */}
             <div className="flex flex-wrap items-center gap-2 mb-3">
               {hecRank ? (
                 <span className="inline-flex items-center gap-1.5 bg-emerald-500 text-white text-[10px] font-bold tracking-widest uppercase rounded-full px-3 py-1 shadow-sm">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polyline points="18 15 12 9 6 15" />
-                  </svg>
+                  <ChevronUp size={10} strokeWidth={2.5} aria-hidden="true" />
                   HEC Rank #{hecRank}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 bg-emerald-500 text-white text-[10px] font-bold tracking-widest uppercase rounded-full px-3 py-1 shadow-sm">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
+                  <Check size={10} strokeWidth={2.5} aria-hidden="true" />
                   HEC Recognized
                 </span>
               )}
@@ -156,9 +140,8 @@ export default function HeroSection({ university, onCompare, isWishlisted, onWis
               </span>
             </div>
 
-            {/* Logo + Title row */}
             <div className="flex items-center gap-5">
-              {/* 72px circular logo with white ring */}
+
               <img
                 src={logoUrl}
                 alt={`${title} logo`}

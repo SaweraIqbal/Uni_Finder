@@ -13,13 +13,12 @@ import { useNavigate } from "react-router-dom";
 export default function ProblemFuture() {
   const navigate = useNavigate();
 
-  // Interactive Comparison View State
-  const [viewMode, setViewMode] = useState("after"); // 'before' | 'after'
+  const [viewMode, setViewMode] = useState("after");
 
   return (
     <section className="bg-white py-5 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 space-y-24">
-        {/* SECTION 1: THE PROBLEM VS SOLUTION */}
+
         <div className="text-center max-w-4xl mx-auto">
           <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase bg-orange-100 text-orange-600 px-4 py-1.5 rounded-full mb-4">
             <FiAlertTriangle className="w-3.5 h-3.5" />
@@ -40,7 +39,6 @@ export default function ProblemFuture() {
             UniFinder unifies your entire journey into one smooth dashboard.
           </p>
 
-          {/* Interactive Toggle Switch */}
           <div className="inline-flex items-center p-1.5 bg-gray-100 rounded-2xl mb-7 border border-gray-200">
             <button
               onClick={() => setViewMode("before")}
@@ -64,9 +62,8 @@ export default function ProblemFuture() {
             </button>
           </div>
 
-          {/* Before vs After Cards */}
           <div className="grid md:grid-cols-2 gap-8 text-left">
-            {/* Without UniFinder */}
+
             <div
               className={`p-8 rounded-3xl border transition-all duration-500 ${
                 viewMode === "before"
@@ -102,7 +99,6 @@ export default function ProblemFuture() {
               </ul>
             </div>
 
-            {/* With UniFinder */}
             <div
               className={`p-8 rounded-3xl border transition-all duration-500 ${
                 viewMode === "after"

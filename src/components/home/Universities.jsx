@@ -6,8 +6,8 @@ import {
   FiChevronRight,
 } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
-import { listUniversities } from "../../api/university";
-import { fileUrl } from "../../api/client";
+import { listUniversities } from "../../university/api/university";
+import { fileUrl } from "../../../shared/api/client";
 import { toast } from "react-toastify";
 
 const FALLBACK_IMAGE =
@@ -25,8 +25,8 @@ function UniversityCard({ uni, isFav, onToggleFav, onExplore }) {
   const totalCampuses = uni.totalCampuses ?? uni.total_campuses ?? 1;
 
   return (
-    <article className="min-w-[280px] max-w-[280px] bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-orange-300 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 scroll-snap-align-start flex flex-col group">
-      {/* ── Top Image Container ── */}
+    <article className="min-w-[280px] max-w-[280px] sm:min-w-[300px] sm:max-w-[300px] bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-orange-300 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 scroll-snap-align-start flex flex-col group">
+
       <div className="relative h-44 overflow-hidden bg-slate-100 shrink-0">
         <img
           src={bannerSrc}
@@ -38,10 +38,8 @@ function UniversityCard({ uni, isFav, onToggleFav, onExplore }) {
           }}
         />
 
-        {/* Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/20 pointer-events-none" />
 
-        {/* 1. University Logo (Top Left Corner) */}
         <div className="absolute top-3 left-3 z-10">
           {logoSrc ? (
             <div className="w-11 h-11 rounded-xl bg-white p-1 shadow-md border border-white/80 overflow-hidden flex items-center justify-center">
@@ -61,7 +59,6 @@ function UniversityCard({ uni, isFav, onToggleFav, onExplore }) {
           )}
         </div>
 
-        {/* 2. University Type (Top Right Corner — Private/Public) */}
         <div className="absolute top-3 right-3 z-10">
           <span
             className={`text-[11px] font-bold px-3 py-1 rounded-full shadow-md backdrop-blur-sm ${(uni.type || "").toLowerCase() === "public"
@@ -73,7 +70,6 @@ function UniversityCard({ uni, isFav, onToggleFav, onExplore }) {
           </span>
         </div>
 
-        {/* Favorite Heart Button (Bottom Right) */}
         <button
           onClick={(e) => onToggleFav(uni.id, e)}
           className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:scale-110 transition-all duration-150 active:scale-95 z-10"
@@ -86,10 +82,9 @@ function UniversityCard({ uni, isFav, onToggleFav, onExplore }) {
         </button>
       </div>
 
-      {/* ── Card Body ── */}
       <div className="p-4 flex flex-col flex-1 justify-between gap-3 bg-white">
         <div>
-          {/* University HEC Name (handled for long names) */}
+
           <h3
             title={uni.name}
             className="font-bold text-slate-800 text-[15px] leading-snug line-clamp-2 min-h-[42px] mb-2 group-hover:text-orange-600 transition-colors"
@@ -97,9 +92,8 @@ function UniversityCard({ uni, isFav, onToggleFav, onExplore }) {
             {uni.name}
           </h3>
 
-          {/* Details Row: Province + Total Campuses */}
           <div className="flex items-center justify-between gap-2 text-xs text-slate-500 pt-2 border-t border-slate-100">
-            {/* Province */}
+
             <div className="flex items-center gap-1.5 truncate">
               <FiMapPin className="w-3.5 h-3.5 text-orange-500 shrink-0" />
               <span className="truncate font-medium text-slate-700">
@@ -107,7 +101,6 @@ function UniversityCard({ uni, isFav, onToggleFav, onExplore }) {
               </span>
             </div>
 
-            {/* Total Campuses */}
             <div className="flex items-center gap-1.5 shrink-0 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
               <span className="font-semibold text-slate-700">
                 {totalCampuses} {totalCampuses === 1 ? "Campus" : "Campuses"}
@@ -116,7 +109,6 @@ function UniversityCard({ uni, isFav, onToggleFav, onExplore }) {
           </div>
         </div>
 
-        {/* Button: "View Details" */}
         <div className="pt-2">
           <button
             onClick={() => onExplore(uni.id)}
@@ -188,15 +180,14 @@ export default function Universities() {
 
   const toggleFavorite = (id, e) => {
     e.stopPropagation();
-    // Compute the new value before touching state so the toast fires exactly once,
-    // not inside the updater (which React Strict Mode calls twice in development).
+
     const willBeFav = !favorites[id];
     setFavorites((prev) => ({ ...prev, [id]: willBeFav }));
     toast.success(
       willBeFav
         ? "Added to saved universities!"
         : "Removed from saved universities",
-      { toastId: `fav-${id}` }   // prevents any duplicate if called twice somehow
+      { toastId: `fav-${id}` }
     );
   };
 
