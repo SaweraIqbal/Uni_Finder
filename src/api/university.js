@@ -208,7 +208,7 @@ export async function uniAdminListCampusRegistrations({
   if (q)      params.set("q", q);
   const res = await fetch(
     `${API}/api/campus-registrations?${params}`,
-    { headers: authHeaders() }
+    { headers: authHeaders(), cache: "no-store" }
   );
   return { ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) };
 }

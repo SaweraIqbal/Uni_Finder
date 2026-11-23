@@ -10,7 +10,6 @@ import CampusTransport from "../components/campus/CampusTransport";
 import Scholarships from "../components/campus/Scholarships";
 import CampusFacilities from "../components/campus/CampusFacilities";
 import NearbyHostels from "../components/campus/NearbyHostels";
-import CampusMapEmbed from "../components/shared/CampusMapEmbed";
 
 import programIcon from "../assets/program.png";
 import activeUsersIcon from "../assets/activeusers.png";
@@ -885,9 +884,6 @@ function OverviewTab({ campus, heroImage }) {
               </div>
             </div>
 
-            {/* ── Embedded map ──────────────────────────────────── */}
-            <CampusMapEmbed lat={campus.lat} lng={campus.lng} label={campus.name} />
-
             <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-orange-100 transition-all duration-300">
               <h3 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
                 Campus Info
@@ -920,7 +916,7 @@ function OverviewTab({ campus, heroImage }) {
         </div>
 
         {/* Gallery */}
-        {galleryImages.length > 0 && <div className="mt-10">
+        {galleryImages.length > 0 ? <div className="mt-10">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold text-gray-800">Campus Gallery</h2>
             <button
@@ -937,7 +933,7 @@ function OverviewTab({ campus, heroImage }) {
               </button>
             ))}
           </div>
-        </div>}
+        </div> : null}
       </div>
       {showGallery && (
         <GalleryModal
@@ -1332,7 +1328,11 @@ export default function CampusDetailPage() {
   }
 
   const heroImage =
-    mediaUrl(campus.images?.[0]?.image_url) || CAMPUS_DEFAULT_IMAGE;
+    mediaUrl(
+      campus.images?.[0]?.image_url ||
+      campus.cover_image ||
+      campus.university_banner
+    ) || CAMPUS_DEFAULT_IMAGE;
 
   const renderTab = () => {
     switch (activeTab) {

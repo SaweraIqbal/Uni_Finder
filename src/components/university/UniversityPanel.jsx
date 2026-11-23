@@ -9,11 +9,13 @@ import ImagesTab from "./ImagesTab";
 import ProgramsTab from "./ProgramsTab";
 import CampusRequestsTab from "./CampusRequestsTab";
 import { setFlash } from "../../utils/flash";
+import { useAuth } from "../../context/AuthContext";
 
 const TABS = ["Details", "Profile", "Images", "Programs", "Campuses", "Users"];
 
 export default function UniversityPanel({ ownerUid, adminEmail }) {
   const navigate = useNavigate();
+  const { logout: authLogout } = useAuth();
   const [active, setActive] = useState("Details");
   const [university, setUniversity] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -31,14 +33,14 @@ export default function UniversityPanel({ ownerUid, adminEmail }) {
 
   useEffect(() => {
     load();
-
   }, [ownerUid]);
 
   const handleLogout = () => {
     const name = (JSON.parse(sessionStorage.getItem("user") || "{}").name || "").split(" ")[0];
+    authLogout();
     sessionStorage.clear();
-    setFlash(name ? `ðŸ‘‹ Thanks ${name}, see you soon!` : "ðŸ‘‹ Thanks for visiting â€” see you soon!");
-    navigate("/login");
+    setFlash(name ? `👋 Thanks ${name}, see you soon!` : "👋 Thanks for visiting — see you soon!");
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -109,7 +111,7 @@ export default function UniversityPanel({ ownerUid, adminEmail }) {
         ) : active === "Campuses" ? (
           <CampusRequestsTab ownerUid={ownerUid} />
         ) : (
-          <Placeholder note={`ðŸš§ ${active} section coming in the next step.`} />
+          <Placeholder note={`🚧 ${active} section coming in the next step.`} />
         )}
       </main>
     </div>

@@ -438,7 +438,11 @@ export const getUniversityCampusRegistrations = async (req, res) => {
     const where  = ["cr.universityId = ?"];
     const values = [universityId];
 
-    if (statusFilter) { where.push("cr.status = ?"); values.push(statusFilter); }
+    if (statusFilter === "pending") {
+      where.push("cr.status = 'pending' AND cr.uni_tier1_approved = 0");
+    } else if (statusFilter) {
+      where.push("cr.status = ?"); values.push(statusFilter);
+    }
     if (search) {
       where.push("(cr.officialName LIKE ? OR cr.city LIKE ? OR cr.publicId LIKE ? OR cr.registrantName LIKE ?)");
       const like = `%${search}%`;
@@ -462,7 +466,7 @@ export const getUniversityCampusRegistrations = async (req, res) => {
       query(`SELECT COUNT(*) AS total FROM campus_registrations cr ${clause}`, values),
       query(
         `SELECT
-           SUM(CASE WHEN cr.status='pending'               THEN 1 ELSE 0 END) AS pending,
+           SUM(CASE WHEN cr.status='pending' AND cr.uni_tier1_approved=0 THEN 1 ELSE 0 END) AS pending,
            SUM(CASE WHEN cr.status='approved'              THEN 1 ELSE 0 END) AS approved,
            SUM(CASE WHEN cr.status='rejected'              THEN 1 ELSE 0 END) AS rejected,
            SUM(CASE WHEN cr.status='resubmission_requested' THEN 1 ELSE 0 END) AS resubmission,

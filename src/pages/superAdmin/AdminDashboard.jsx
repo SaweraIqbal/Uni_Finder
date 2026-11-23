@@ -369,7 +369,7 @@ export default function AdminDashboard() {
 
       {/* Main Content Area */}
       {/* lg:ml-64 adds margin to the left on desktop so content isn't hidden behind the fixed sidebar */}
-      <div className="flex-1 flex flex-col min-w-0 w-full lg:ml-64 transition-all duration-300">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 w-full lg:ml-64 transition-all duration-300">
         {/* Top Header */}
         <header className="bg-white border-b border-gray-200 h-16 shrink-0 flex items-center justify-between px-4 sm:px-6 lg:px-8 shadow-sm z-10">
           {/* Mobile Menu Toggle */}
@@ -511,7 +511,7 @@ export default function AdminDashboard() {
         </header>
 
         {/* Scrollable Main Content */}
-        <main className="flex-1 overflow-y-auto bg-gray-50 p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 min-h-0 overflow-y-auto bg-gray-50 p-4 sm:p-6 lg:p-8">
           <div
             className={`max-w-[1600px] mx-auto transition-opacity duration-150 ${
               isPending ? "opacity-50" : "opacity-100"

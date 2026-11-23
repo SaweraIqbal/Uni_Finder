@@ -99,6 +99,7 @@ export default function UniversityDashboard() {
   }
 
   /* ---------- 2. First load ---------- */
+  if (!uid) return null;
   if (loading) return <SplashScreen />;
 
   /* ---------- 3. First-time form OR resubmission ---------- */

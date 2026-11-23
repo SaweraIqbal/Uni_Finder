@@ -60,6 +60,8 @@ export default function CampusDashboard() {
       .finally(() => setLoading(false));
   }, [uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (!uid) return null;
+
   if (loading || request === undefined) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">

@@ -127,6 +127,13 @@ export function UniversityAdminProvider({
     fetchCampusRequests();
   }, [fetchMe, fetchStats, fetchActivity, fetchCampusRequests]);
 
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") fetchCampusRequests();
+    }, 15000);
+    return () => window.clearInterval(intervalId);
+  }, [fetchCampusRequests]);
+
   const refetch = useCallback(() => {
     fetchMe();
     fetchStats();

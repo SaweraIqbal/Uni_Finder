@@ -712,53 +712,55 @@ export default function CampusApprovals() {
           <EmptyState search={search} tab={activeTab} />
         ) : (
           <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-            <table className="w-full">
-              <THead />
-              <tbody>
-                {filtered.map((r, i) => (
-                  <tr
-                    key={r.id}
-                    className={`hover:bg-gray-50 transition-colors ${
-                      i < filtered.length - 1 ? "border-b border-gray-100" : ""
-                    }`}
-                  >
-                    {/* Campus */}
-                    <td className="px-6 py-4">
-                      <p className="text-slate-800 font-semibold text-sm leading-tight">{r.officialName}</p>
-                      <p className="text-gray-400 text-xs mt-0.5 font-mono">{r.officialEmail || r.registrantEmail}</p>
-                    </td>
-                    {/* University */}
-                    <td className="px-6 py-4 text-slate-600 text-sm whitespace-nowrap">
-                      {r.universityName || "—"}
-                    </td>
-                    {/* City */}
-                    <td className="px-6 py-4 text-slate-600 text-sm whitespace-nowrap">
-                      {r.city}
-                    </td>
-                    {/* University approval */}
-                    <td className="px-6 py-4">
-                      <Tier1Cell reg={r} />
-                    </td>
-                    {/* Super admin approval */}
-                    <td className="px-6 py-4">
-                      <SuperAdminCell reg={r} />
-                    </td>
-                    {/* Action */}
-                    <td className="px-6 py-4">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(r.id)}
-                        className="flex items-center gap-1.5 bg-orange-500 hover:bg-orange-600 active:scale-[0.97]
-                                   text-white text-xs font-semibold px-4 py-1.5 rounded-lg transition-all
-                                   focus:outline-none focus:ring-2 focus:ring-orange-400"
-                      >
-                        Review <ChevronRight size={12} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[900px]">
+                <THead />
+                <tbody>
+                  {filtered.map((r, i) => (
+                    <tr
+                      key={r.id}
+                      className={`hover:bg-gray-50 transition-colors ${
+                        i < filtered.length - 1 ? "border-b border-gray-100" : ""
+                      }`}
+                    >
+                      {/* Campus */}
+                      <td className="px-6 py-4">
+                        <p className="text-slate-800 font-semibold text-sm leading-tight">{r.officialName}</p>
+                        <p className="text-gray-400 text-xs mt-0.5 font-mono">{r.officialEmail || r.registrantEmail}</p>
+                      </td>
+                      {/* University */}
+                      <td className="px-6 py-4 text-slate-600 text-sm whitespace-nowrap">
+                        {r.universityName || "—"}
+                      </td>
+                      {/* City */}
+                      <td className="px-6 py-4 text-slate-600 text-sm whitespace-nowrap">
+                        {r.city}
+                      </td>
+                      {/* University approval */}
+                      <td className="px-6 py-4">
+                        <Tier1Cell reg={r} />
+                      </td>
+                      {/* Super admin approval */}
+                      <td className="px-6 py-4">
+                        <SuperAdminCell reg={r} />
+                      </td>
+                      {/* Action */}
+                      <td className="px-6 py-4">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedId(r.id)}
+                          className="flex items-center gap-1.5 bg-orange-500 hover:bg-orange-600 active:scale-[0.97]
+                                     text-white text-xs font-semibold px-4 py-1.5 rounded-lg transition-all
+                                     focus:outline-none focus:ring-2 focus:ring-orange-400"
+                        >
+                          Review <ChevronRight size={12} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>

@@ -25,7 +25,7 @@ function UniversityCard({ uni, isFav, onToggleFav, onExplore }) {
   const totalCampuses = uni.totalCampuses ?? uni.total_campuses ?? 1;
 
   return (
-    <article className="min-w-[280px] max-w-[280px] sm:min-w-[300px] sm:max-w-[300px] bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-orange-300 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 scroll-snap-align-start flex flex-col group">
+    <article className="min-w-[280px] max-w-[280px] bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-orange-300 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 scroll-snap-align-start flex flex-col group">
       {/* ── Top Image Container ── */}
       <div className="relative h-44 overflow-hidden bg-slate-100 shrink-0">
         <img
@@ -132,7 +132,7 @@ function UniversityCard({ uni, isFav, onToggleFav, onExplore }) {
 
 function SkeletonCard() {
   return (
-    <article className="min-w-[280px] max-w-[280px] sm:min-w-[300px] sm:max-w-[300px] bg-white rounded-2xl overflow-hidden border border-gray-100 scroll-snap-align-start animate-pulse">
+    <article className="min-w-[280px] max-w-[280px] bg-white rounded-2xl overflow-hidden border border-gray-100 scroll-snap-align-start animate-pulse">
       <div className="h-44 bg-gray-200" />
       <div className="p-4 space-y-3">
         <div className="h-4 bg-gray-200 rounded w-3/4" />

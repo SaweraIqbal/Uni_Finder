@@ -188,6 +188,7 @@ export default function HostelOwnerDashboard() {
 
   const handleSignOut = () => {
     logout();
+    sessionStorage.clear();
     navigate("/login", { replace: true });
   };
 

@@ -222,7 +222,7 @@ export default function Hostels() {
           <>
             <style>{`
               .hostel-marquee {
-                animation: hostel-scroll 35s linear infinite;
+                animation: hostel-scroll 75s linear infinite;
                 will-change: transform;
               }
               @keyframes hostel-scroll {
@@ -230,7 +230,7 @@ export default function Hostels() {
                 to { transform: translateX(-50%); }
               }
               @media (prefers-reduced-motion: reduce) {
-                .hostel-marquee { animation-duration: 90s; }
+                .hostel-marquee { animation-duration: 150s; }
               }
             `}</style>
             <div className="overflow-hidden">

@@ -3,7 +3,6 @@ import { useParams, useSearchParams } from "react-router-dom";
 import HeroSection       from "../components/shared/heroSection";
 import UniversityStats   from "../components/university/universityStats";
 import UniversityInfo    from "../components/university/universityInfo";
-import UniversityGallery from "../components/university/universityGallery";
 import UniversityCampuses from "../components/university/universityCampuses";
 import ContactAdmissions from "../components/university/ContactAdmissions";
 import { getUniversityById } from "../api/university";
@@ -77,9 +76,6 @@ export default function UniversityDetailPage() {
 
       {/* Contact & Admissions band — below campus cards */}
       <ContactAdmissions university={university} />
-
-      {/* Photo gallery */}
-      <UniversityGallery universityId={university?.id} />
 
       {/* Subtle error toast — only shown if the live fetch failed */}
       {error && (

@@ -7,7 +7,10 @@ import usernameIcon from "../assets/username.png";
 import emailIcon from "../assets/email.png";
 import lockIcon from "../assets/password.png";
 import googleIcon from "../assets/google.png";
-// import facebookIcon from "../assets/facebook.png";
+import studentIcon from "../assets/student.png";
+import universityIcon from "../assets/university.png";
+import campusIcon from "../assets/campus.png";
+import hostelIcon from "../assets/hostel.png";
 import { setFlash } from "../utils/flash";
 import { resendVerificationEmail, signup as signupApi } from "../api/client";
 
@@ -15,35 +18,35 @@ import { resendVerificationEmail, signup as signupApi } from "../api/client";
 const ROLE_OPTIONS = [
   {
     role: "student",
-    emoji: "🎓",
+    icon: studentIcon,
     label: "Student",
     sub: "Search universities, compare programs & find hostels",
     accent: "from-orange-400 to-amber-400",
   },
   {
     role: "university",
-    emoji: "🏫",
+    icon: universityIcon,
     label: "University",
     sub: "Register & manage your university profile",
     accent: "from-sky-400 to-blue-500",
   },
   {
     role: "campus",
-    emoji: "🏛️",
+    icon: campusIcon,
     label: "Campus",
     sub: "Register and manage a university campus",
     accent: "from-violet-400 to-purple-500",
   },
   {
     role: "hostel",
-    emoji: "🏠",
+    icon: hostelIcon,
     label: "Independent Hostel",
     sub: "List and manage your own hostel for students",
     accent: "from-emerald-400 to-green-500",
   },
   {
     role: "campus_hostel",
-    emoji: "🏘️",
+    icon: hostelIcon,
     label: "Campus Hostel",
     sub: "Register a hostel affiliated with a university campus",
     accent: "from-teal-400 to-cyan-500",
@@ -99,7 +102,7 @@ function RolePicker() {
 
             {/* Role cards */}
             <div className="space-y-3">
-              {ROLE_OPTIONS.map(({ role, emoji, label, sub, accent }) => (
+              {ROLE_OPTIONS.map(({ role, icon, label, sub, accent }) => (
                 <button
                   key={role}
                   type="button"
@@ -115,14 +118,13 @@ function RolePicker() {
                     }
                   `}
                 >
-                  {/* Emoji badge */}
                   <span
                     className={`
                       w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0
                       bg-gradient-to-br ${accent} shadow-sm
                     `}
                   >
-                    {emoji}
+                    <img src={icon} alt="" className="w-7 h-7 object-contain" />
                   </span>
 
                   {/* Text */}

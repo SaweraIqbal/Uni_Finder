@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import heroVideo from "../assets/video1.mp4";
+import heroVideo from "../assets/video1-web.mp4";
 import SearchBar from "../components/shared/SearchBar";
 import PublicHostelsSection from "../components/hostel/PublicHostelsSection";
 import { API } from "../api/client";

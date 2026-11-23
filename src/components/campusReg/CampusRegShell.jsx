@@ -7,9 +7,15 @@
 import { useNavigate } from "react-router-dom";
 import Logo from "../../assets/Logo.png";
 import { setFlash } from "../../utils/flash";
+import { useAuth } from "../../context/AuthContext";
 
-export default function CampusRegShell({ children, panelLabel = "Campus Panel" }) {
+export default function CampusRegShell({
+  children,
+  panelLabel = "Campus Panel",
+  showAssignedId = true,
+}) {
   const navigate = useNavigate();
+  const { logout: authLogout } = useAuth();
 
   const user     = JSON.parse(sessionStorage.getItem("user") || "{}");
   const email    = user.email      || "";
@@ -17,6 +23,7 @@ export default function CampusRegShell({ children, panelLabel = "Campus Panel" }
 
   const handleLogout = () => {
     const name = (user.name || "").split(" ")[0];
+    authLogout();
     sessionStorage.clear();
     setFlash(name ? `👋 Thanks ${name}, see you soon!` : "👋 Thanks for visiting — see you soon!");
     navigate("/login", { replace: true });
@@ -58,7 +65,7 @@ export default function CampusRegShell({ children, panelLabel = "Campus Panel" }
             Welcome{email ? ", " : ""}
             <span className="text-slate-600">{email}</span>
           </h1>
-          {assigned && (
+          {showAssignedId && assigned && (
             <span className="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200
                              text-amber-700 text-xs font-medium px-3 py-1.5 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />

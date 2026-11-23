@@ -9,11 +9,12 @@
 import { useEffect }    from "react";
 import { useNavigate }  from "react-router-dom";
 import {
-  Clock, CheckCircle2, XCircle, AlertTriangle, ArrowRight, Mail,
+  CheckCircle2, XCircle, AlertTriangle, ArrowRight, Mail,
 } from "lucide-react";
 
 import CampusRegShell            from "../components/campusReg/CampusRegShell";
 import { useCampusRegistration } from "../context/CampusRegistrationContext";
+import timerIcon from "../assets/timer.png";
 
 /* ─── date formatter ─────────────────────────────────────────────────────── */
 function fmtDate(iso) {
@@ -90,7 +91,9 @@ function StatusCard({ iconBg, icon: Icon, iconColor, pillLabel, pillStyle, title
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
       <div className="flex items-start gap-4">
         <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${iconBg}`}>
-          <Icon className={`w-6 h-6 ${iconColor}`} />
+          {typeof Icon === "string"
+            ? <img src={Icon} alt="" className="w-6 h-6 object-contain" />
+            : <Icon className={`w-6 h-6 ${iconColor}`} />}
         </div>
         <div className="flex-1 min-w-0">
           <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full mb-1 ${pillStyle}`}>
@@ -141,22 +144,22 @@ export default function CampusRegistrationStatusPage() {
       : "Waiting for University approval",
   },
 
-  { label: "Campus live on UniFinder", state: "future" },
+  // { label: "Campus live on UniFinder", state: "future" },
 ],
     [STATUSES.REJECTED]: [
       { label: "Submitted",                state: "done",    sub: subDate },
       { label: "University verification",  state: "current", sub: "Action required" },
-      { label: "Campus live on UniFinder", state: "future" },
+      // { label: "Campus live on UniFinder", state: "future" },
     ],
     [STATUSES.RESUBMISSION_REQUESTED]: [
       { label: "Submitted",                state: "done",    sub: subDate },
       { label: "University verification",  state: "current", sub: "Additional info required" },
-      { label: "Campus live on UniFinder", state: "future" },
+      // { label: "Campus live on UniFinder", state: "future" },
     ],
     [STATUSES.APPROVED]: [
       { label: "Submitted",                state: "done" },
       { label: "University verification",  state: "done",    sub: `Approved by ${uniName}` },
-      { label: "Campus live on UniFinder", state: "done" },
+      // { label: "Campus live on UniFinder", state: "done" },
     ],
   };
 
@@ -167,7 +170,7 @@ export default function CampusRegistrationStatusPage() {
     if (status === STATUSES.PENDING) {
       return (
         <StatusCard
-          iconBg="bg-orange-50" icon={Clock} iconColor="text-orange-500"
+          iconBg="bg-orange-50" icon={timerIcon} iconColor="text-orange-500"
           pillLabel="Pending Review" pillStyle="bg-amber-100 text-amber-700"
           title="Pending University Review"
         >
@@ -178,21 +181,6 @@ export default function CampusRegistrationStatusPage() {
           </p>
           <p className="text-xs text-slate-400 mt-1">Submitted: {subDate}</p>
           <Timeline steps={timelines[STATUSES.PENDING]} />
-          <div className="flex flex-wrap items-center gap-3 mt-2">
-            {/* Withdraw — disabled; no endpoint yet */}
-            <div className="relative group">
-              <button type="button" disabled
-                className="flex items-center gap-2 border border-gray-200 text-sm font-medium
-                           px-4 py-2 rounded-xl text-slate-400 bg-gray-50 cursor-not-allowed opacity-60">
-                Withdraw Request
-              </button>
-              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 text-center
-                              text-xs bg-slate-800 text-white px-2 py-1.5 rounded-lg pointer-events-none
-                              opacity-0 group-hover:opacity-100 transition-opacity">
-                Not available yet
-              </div>
-            </div>
-          </div>
         </StatusCard>
       );
     }
@@ -324,7 +312,7 @@ export default function CampusRegistrationStatusPage() {
   };
 
   return (
-    <CampusRegShell>
+    <CampusRegShell showAssignedId={false}>
       <div className="space-y-4">
         <div>
           <h2 className="text-lg font-semibold text-slate-800">Registration Status</h2>

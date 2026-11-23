@@ -20,7 +20,7 @@ function HostelCard({ hostel }) {
       to={`/hostels/${encodeURIComponent(hostel.id)}`}
       className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
     >
-      <div className="relative h-48 bg-slate-100">
+      <div className="relative h-44 bg-slate-100">
         {hostel.cover_photo ? (
           <img
             src={fileUrl(hostel.cover_photo)}

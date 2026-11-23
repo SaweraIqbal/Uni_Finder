@@ -26,6 +26,9 @@ const NAV_ITEMS = [
   { page: "activity", label: "Activity Log", Icon: BarChart3 },
 ];
 
+const isPendingCampusReview = (request) =>
+  request.status === "pending" && !request.tier1?.approved;
+
 function SidebarNav() {
   const {
     currentPage,
@@ -39,7 +42,7 @@ function SidebarNav() {
     setSidebarOpen,
   } = useUniversityAdmin();
 
-  const pendingCampus   = campusRequests.filter((r) => r.status === "pending").length;
+  const pendingCampus   = campusRequests.filter(isPendingCampusReview).length;
   const pendingProgReq  = stats?.pending_programs ?? 0;  // real count from /me/stats
 
   const getBadge = (key) => {
@@ -219,7 +222,7 @@ export function Header() {
           tooltip: "Your verification is under review by the super admin." }
       : verificationConfig.unverified;
 
-  const pendingCampus  = campusRequests.filter((r) => r.status === "pending");
+  const pendingCampus  = campusRequests.filter(isPendingCampusReview);
   const pendingProgram = programRequests.filter((r) => r.status === "pending");
   const totalPending   = pendingCampus.length + pendingProgram.length + (stats?.pending_programs ?? 0);
 
