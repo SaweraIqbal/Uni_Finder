@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { API } from "../../shared/api/client";
 
 const AuthContext = createContext(null);
 
@@ -8,7 +9,10 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
-    if (!storedUser) {
+    const token = sessionStorage.getItem("token");
+    if (!storedUser || !token) {
+      sessionStorage.removeItem("user");
+      sessionStorage.removeItem("userId");
       setLoading(false);
       return;
     }
@@ -26,8 +30,20 @@ export const AuthProvider = ({ children }) => {
 
 
     if (parsed?.id) {
-      fetch(`http://localhost:5000/api/auth/user/${parsed.id}`)
-        .then((r) => r.json())
+      fetch(`${API}/api/auth/user/${parsed.id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((response) => {
+          if (response.status === 401 || response.status === 403) {
+            setUser(null);
+            sessionStorage.removeItem("user");
+            sessionStorage.removeItem("userId");
+            sessionStorage.removeItem("token");
+            return null;
+          }
+          if (!response.ok) throw new Error("Failed to restore user session");
+          return response.json();
+        })
         .then((u) => {
           if (!u || !u.id) return;
           const merged = {
@@ -44,15 +60,23 @@ export const AuthProvider = ({ children }) => {
           setUser(merged);
           sessionStorage.setItem("user", JSON.stringify(merged));
         })
-        .catch(() => {});
+        .catch((error) => {
+          console.error("Error restoring user session:", error);
+        });
     }
   }, []);
 
-  const login = async (userData) => {
+  const login = async (userData, token) => {
+    if (token) sessionStorage.setItem("token", token);
+    const sessionToken = token || sessionStorage.getItem("token");
+
     try {
+      if (!sessionToken) throw new Error("Missing authentication token");
       const userRes = await fetch(
-        `http://localhost:5000/api/auth/user/${userData.id}`,
+        `${API}/api/auth/user/${userData.id}`,
+        { headers: { Authorization: `Bearer ${sessionToken}` } },
       );
+      if (!userRes.ok) throw new Error("Failed to fetch user profile");
       const completeUser = await userRes.json();
 
       const finalUser = {
@@ -81,6 +105,8 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setUser(null);
     sessionStorage.removeItem("user");
+    sessionStorage.removeItem("userId");
+    sessionStorage.removeItem("token");
   };
 
 

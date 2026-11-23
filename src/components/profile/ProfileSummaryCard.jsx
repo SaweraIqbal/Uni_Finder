@@ -9,13 +9,13 @@ import { useRef } from "react";
 import ProgressBar from "./ProgressBar";
 import { LEVELS } from "../../config/profileRequirements";
 import { uploadAvatar } from "../../api/studentProfile";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../features/auth/AuthContext.jsx";
 import { toast } from "react-toastify";
 
 const BASE = "http://localhost:5000";
 
 /** Build a full displayable URL for a photo (public path). */
-function photoSrc(url, displayName) {
+function photoSrc(url) {
   if (!url) return null;
   if (url.startsWith("http")) return url;
   return `${BASE}${url}`;
@@ -32,8 +32,8 @@ export default function ProfileSummaryCard({ profile, completeness, onLevelChang
 
   // Priority: profile photo → signup avatar → generated initials
   const avatarSrc =
-    photoSrc(profile?.photo_url, displayName) ??
-    photoSrc(profile?.avatar_url, displayName) ??
+    photoSrc(profile?.photo_url) ??
+    photoSrc(profile?.avatar_url) ??
     `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=f97316&color=fff&size=300`;
 
   const handleAvatarChange = async (e) => {

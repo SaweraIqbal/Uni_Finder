@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { FiArrowUp } from "react-icons/fi";
-import heroVideo from "../../../assets/video2.mp4";
+import heroVideo from "../../../assets/video3.mp4";
 import SearchBar from "../../../shared/components/SearchBar";
 import StatsSection from "../components/StatsSection";
 import Features from "../components/Features";
@@ -81,10 +81,6 @@ export default function LandingPage() {
             <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4">
               Find Your Future at the Perfect University
             </h2>
-            <p className="text-sm sm:text-lg md:text-xl text-gray-100 max-w-3xl mx-auto">
-              Discover universities, compare programs, explore admissions, and
-              make informed decisions for your academic future.
-            </p>
           </div>
 
           <SearchBar

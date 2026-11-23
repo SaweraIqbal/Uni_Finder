@@ -17,7 +17,7 @@ import {
   SquareCheck,
   X,
 } from "lucide-react";
-import heroVideo from "../../../assets/video1.mp4";
+import heroVideo from "../../../assets/video4.mp4";
 import SearchBar from "../../../shared/components/SearchBar";
 import PublicHostelsSection from "../../../components/hostel/PublicHostelsSection";
 import { API } from "../../../shared/api/client";
@@ -1107,10 +1107,6 @@ function HomePage() {
             <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4">
               Find Your Future at the Perfect University
             </h2>
-            <p className="text-sm sm:text-lg md:text-xl text-gray-100 max-w-3xl mx-auto">
-              Discover universities, compare programs, explore admissions, and
-              make informed decisions for your academic future.
-            </p>
           </div>
           <SearchBar
             onShowAdvancedFilters={() => setShowAdvancedFilters(true)}

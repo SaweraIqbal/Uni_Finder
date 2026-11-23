@@ -9,7 +9,7 @@
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
-import db from "../../config/db.js";
+import db from "../../../shared/db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STUDENTS_DIR = path.resolve(__dirname, "..", "..", "uploads", "students");

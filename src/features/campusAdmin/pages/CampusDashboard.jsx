@@ -6,17 +6,19 @@ import { API, authHeaders } from "../../../shared/api/client";
 import { CampusAdminProvider } from "../components/CampusAdminContext";
 import CampusAdminDashboard from "../components/CampusAdminDashboard";
 import { setFlash } from "../../../shared/utils/flash";
+import { useAuth } from "../../auth/AuthContext";
+
 export default function CampusDashboard() {
   const navigate = useNavigate();
-  const { logout: authLogout } = useAuth();
-  const uid  = sessionStorage.getItem("userId");
-  const user = JSON.parse(sessionStorage.getItem("user") || "{}");
+  const { user, logout: authLogout } = useAuth();
+  const uid  = user?.id || sessionStorage.getItem("userId");
+  const userObj = user || JSON.parse(sessionStorage.getItem("user") || "{}");
 
   const [request, setRequest] = useState(undefined);
   const [loading, setLoading] = useState(true);
 
   const handleLogout = () => {
-    const name = (JSON.parse(sessionStorage.getItem("user") || "{}").name || "").split(" ")[0];
+    const name = (userObj.name || "").split(" ")[0];
     authLogout();
     sessionStorage.clear();
     setFlash(name ? `👋 Thanks ${name}, see you soon!` : "👋 Thanks for visiting — see you soon!");
@@ -64,8 +66,8 @@ export default function CampusDashboard() {
     return (
       <CampusAdminProvider
         ownerUid={uid}
-        adminName={user.name || user.email || "Campus Admin"}
-        adminEmail={user.email || ""}
+        adminName={userObj.name || userObj.email || "Campus Admin"}
+        adminEmail={userObj.email || ""}
         onLogout={handleLogout}
       >
         <CampusAdminDashboard />

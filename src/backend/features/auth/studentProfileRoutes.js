@@ -5,8 +5,8 @@
  */
 
 import express from "express";
-import { verifyToken, authorizeRoles } from "../../middleware/authMiddleware.js";
-import { studentUpload, avatarUpload } from "../../middleware/studentUpload.js";
+import { verifyToken, authorizeRoles } from "../../shared/middleware/authMiddleware.js";
+import { studentUpload, avatarUpload } from "../../shared/middleware/studentUpload.js";
 
 import {
   getProfile,
@@ -36,7 +36,7 @@ import {
   deleteExperience,
   getPreferences,
   upsertPreferences,
-} from "../../controllers/auth_controller/studentProfileController.js";
+} from "./controllers/studentProfileController.js";
 
 import {
   uploadFile,
@@ -44,7 +44,7 @@ import {
   serveFile,
   deleteFile,
   getDocuments,
-} from "../../controllers/auth_controller/studentFilesController.js";
+} from "./controllers/studentFilesController.js";
 
 const router = express.Router();
 

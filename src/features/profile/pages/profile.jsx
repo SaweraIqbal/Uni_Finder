@@ -3,7 +3,7 @@ import { FaEdit } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { uploadAvatar } from "../../university/api/university";
-import { fileUrl } from "../../../shared/api/client";
+import { authHeaders, fileUrl } from "../../../shared/api/client";
 import { useAuth } from "../../auth/AuthContext";
 
 export default function Profile() {
@@ -67,7 +67,8 @@ export default function Profile() {
 
 
         const userRes = await fetch(
-          `http://localhost:5000/api/auth/user/${userId}`
+          `http://localhost:5000/api/auth/user/${userId}`,
+          { headers: authHeaders() },
         );
         const userData = await userRes.json();
 
@@ -82,7 +83,8 @@ export default function Profile() {
         if (userData.avatar_url) setAvatar(userData.avatar_url);
 
         const profileRes = await fetch(
-          `http://localhost:5000/api/auth/student_profile/${userId}`
+          `http://localhost:5000/api/auth/student_profile/${userId}`,
+          { headers: authHeaders() },
         );
 
         const profile = await profileRes.json();
@@ -139,7 +141,7 @@ export default function Profile() {
       "http://localhost:5000/api/auth/Student_profile",
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify(payload),
       }
     );
@@ -166,7 +168,7 @@ export default function Profile() {
       "http://localhost:5000/api/auth/Student_profile/update",
       {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify(payload),
       }
     );

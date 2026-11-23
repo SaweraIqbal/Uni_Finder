@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import logo from "../../../assets/Logo.png";
+import { useAuth } from "../../auth/AuthContext.jsx";
 import { getMyVerification } from "../../auth/api/verification";
 import { setFlash } from "../../../shared/utils/flash";
 import UniversityAdminDashboard from "../../universityAdmin/pages/UniversityAdminDashboard.jsx";

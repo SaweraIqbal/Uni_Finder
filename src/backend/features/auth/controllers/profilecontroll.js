@@ -3,10 +3,13 @@ import { v4 as uuidv4 } from "uuid";
 
 export const getUserById = (req, res) => {
   const { id } = req.params;
+  if (id !== req.user.id) {
+    return res.status(403).json({ message: "Access denied" });
+  }
 
   const sql = "SELECT id, name, username, email, avatar_url, assigned_id, role FROM Student_signup WHERE id = ?";
 
-  db.query(sql, [id], (err, result) => {
+  db.query(sql, [req.user.id], (err, result) => {
     if (err) {
       console.log("DB ERROR:", err);
       return res.status(500).json(err);
@@ -25,7 +28,6 @@ export const Student_Profile = (req, res) => {
   const std_id = uuidv4();
 
   const {
-    user_uid,
     full_name,
     username,
     email,
@@ -35,6 +37,7 @@ export const Student_Profile = (req, res) => {
     gender,
     address
   } = req.body;
+  const user_uid = req.user.id;
 
   const sql = `
     INSERT INTO Student_Profile
@@ -56,7 +59,7 @@ export const Student_Profile = (req, res) => {
       gender,
       address
     ],
-    (err, result) => {
+    (err) => {
 
       if (err) {
         return res.status(500).json({
@@ -78,13 +81,16 @@ export const Student_Profile = (req, res) => {
 
 export const getStudentProfile = (req, res) => {
   const { id } = req.params;
+  if (id !== req.user.id) {
+    return res.status(403).json({ message: "Access denied" });
+  }
 
   const sql = `
     SELECT * FROM Student_Profile
     WHERE user_uid = ?
   `;
 
-  db.query(sql, [id], (err, result) => {
+  db.query(sql, [req.user.id], (err, result) => {
     if (err) return res.status(500).json(err);
 
     if (result.length === 0) {
@@ -97,7 +103,6 @@ export const getStudentProfile = (req, res) => {
 
 export const updateStudentProfile = (req, res) => {
   const {
-    user_uid,
     full_name,
     username,
     email,
@@ -107,6 +112,7 @@ export const updateStudentProfile = (req, res) => {
     gender,
     address
   } = req.body;
+  const user_uid = req.user.id;
 
   // Validate email format if provided
   if (email) {

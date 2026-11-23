@@ -20,9 +20,9 @@ import ResetPassword from "../features/auth/pages/ResetPassword";
 import VerifyEmail from "../features/auth/pages/VerifyEmail";
 import ProgramSearchResults from "../features/search/pages/ProgramSearchResults";
 import HomePage from "../features/home/pages/homepage.jsx";
-import Profile from "../features/profile/pages/profile.jsx";
+import StudentProfile from "../features/profile/pages/StudentProfile.jsx";
 import UniversityDocuments from "../features/university/pages/UniversityDocuments.jsx";
-import ProtectedRoute from "../shared/components/ProtectedRoute";
+import ProtectedRoute, { PublicOnlyRoute } from "../shared/components/ProtectedRoute";
 import UniversityDetailPage from "../features/university/pages/UniversityDetailPage.jsx";
 import CampusDetailPage from "../features/campus/pages/CampusDetailPage.jsx";
 import CompareCampusesPage from "../features/campus/pages/CompareCampusesPage.jsx";
@@ -54,12 +54,40 @@ function App() {
         <ToastContainer position="top-right" autoClose={2500} />
         <FlashToaster />
         <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/signup/:role" element={<Signup />} />
+          <Route
+            path="/login"
+            element={
+              <PublicOnlyRoute>
+                <Login />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <PublicOnlyRoute>
+                <Signup />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
+            path="/signup/:role"
+            element={
+              <PublicOnlyRoute>
+                <Signup />
+              </PublicOnlyRoute>
+            }
+          />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/verify-email/:token" element={<VerifyEmail />} />
-          <Route path="/search" element={<ProgramSearchResults />} />
+          <Route
+            path="/search"
+            element={
+              <ProtectedRoute role="student">
+                <ProgramSearchResults />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/university/dashboard"
             element={
@@ -86,10 +114,21 @@ function App() {
           />
 
           <Route element={<CampusRegLayout />}>
-            <Route path="/campus/register" element={<CampusRegisterPage />} />
+            <Route
+              path="/campus/register"
+              element={
+                <ProtectedRoute role="campus">
+                  <CampusRegisterPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/campus/registration-status"
-              element={<CampusRegistrationStatusPage />}
+              element={
+                <ProtectedRoute role="campus">
+                  <CampusRegistrationStatusPage />
+                </ProtectedRoute>
+              }
             />
           </Route>
 
@@ -111,26 +150,72 @@ function App() {
           />
 
           <Route element={<Layout />}>
-            <Route path="/" element={<LandingPage />} />
+            <Route
+              path="/"
+              element={
+                <PublicOnlyRoute allowStudent>
+                  <LandingPage />
+                </PublicOnlyRoute>
+              }
+            />
 
-            <Route path="/profile" element={<Profile />} />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute role="student">
+                  <StudentProfile />
+                </ProtectedRoute>
+              }
+            />
 
-            <Route path="/university" element={<UniversityDetailPage />} />
+            <Route
+              path="/university"
+              element={
+                <ProtectedRoute role="student">
+                  <UniversityDetailPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/universities/:id"
-              element={<UniversityDetailPage />}
+              element={
+                <ProtectedRoute role="student">
+                  <UniversityDetailPage />
+                </ProtectedRoute>
+              }
             />
-
-            <Route path="/campus-detail" element={<CampusDetailPage />} />
-
-            <Route path="/compare-campuses" element={<CompareCampusesPage />} />
-
+            <Route
+              path="/campus-detail"
+              element={
+                <ProtectedRoute role="student">
+                  <CampusDetailPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/compare-campuses"
+              element={
+                <ProtectedRoute role="student">
+                  <CompareCampusesPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/university/documents"
-              element={<UniversityDocuments />}
+              element={
+                <ProtectedRoute role="student">
+                  <UniversityDocuments />
+                </ProtectedRoute>
+              }
             />
-
-            <Route path="/homepage" element={<HomePage />} />
+            <Route
+              path="/homepage"
+              element={
+                <ProtectedRoute role="student">
+                  <HomePage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/hostels/:id" element={<HostelDetailPage />} />
             <Route
               path="/hostel/dashboard"

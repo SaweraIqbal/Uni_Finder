@@ -8,7 +8,7 @@ import { assignedIdFor } from "../../../shared/utils/assignedId.js";
 import { sendEmail, emailClientUrl } from "../../../shared/email/emailService.js";
 import { normalizeEmail } from "../../../shared/email/emailValidation.js";
 
-const PASSWORD_REGEX = /^.{8,}$/;
+const PASSWORD_REGEX = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]).{8,}$/;
 const VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 const VERIFICATION_RESEND_COOLDOWN_SECONDS = 60;
 
@@ -136,7 +136,7 @@ export const signup = (req, res) => {
     return res.status(400).json({ message: "Password is required" });
   }
   if (!PASSWORD_REGEX.test(password)) {
-    return res.status(400).json({ message: "Password must be at least 8 characters" });
+    return res.status(400).json({ message: "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a special character" });
   }
   const allowedRoles = ["student", "university", "campus", "hostel", "campus_hostel"];
   if (!role || !allowedRoles.includes(role)) {
@@ -433,7 +433,7 @@ export const resetPassword = (req, res) => {
     return res.status(400).json({ message: "New password is required" });
   }
   if (!PASSWORD_REGEX.test(password)) {
-    return res.status(400).json({ message: "Password must be at least 8 characters" });
+    return res.status(400).json({ message: "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a special character" });
   }
 
   const tokenHash = crypto.createHash("sha256").update(token).digest("hex");

@@ -314,6 +314,7 @@ export const searchCampuses = async (req, res) => {
          c.admission_open, c.admission_close,
          c.admission_status_override,
          c.students, c.cover_image,
+         c.scholarships,
          u.id            AS university_id,
          u.name          AS university_name,
          u.logo_url,
@@ -431,7 +432,17 @@ export const searchCampuses = async (req, res) => {
         fee:          fees.min,
         shifts,
         entry_tests:  [],
-        scholarship_available: (c.scholarships && c.scholarships !== "[]") ? true : undefined,
+        scholarship_available: (() => {
+          const s = c.scholarships;
+          if (!s) return false;
+          if (typeof s === "string") {
+            const trimmed = s.trim();
+            if (trimmed === "" || trimmed === "[]" || trimmed === "null") return false;
+            try { const parsed = JSON.parse(trimmed); return Array.isArray(parsed) ? parsed.length > 0 : true; } catch { return true; }
+          }
+          if (Array.isArray(s)) return s.length > 0;
+          return true;
+        })(),
       };
     });
 

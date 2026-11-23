@@ -7,7 +7,7 @@
  */
 
 import { v4 as uuidv4 } from "uuid";
-import db from "../../config/db.js";
+import db from "../../../shared/db.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

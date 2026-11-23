@@ -91,10 +91,9 @@ function Login() {
           name: data.user.name,
           username: data.user.username,
           role: data.user.role,
-        });
+        }, data.token);
 
         sessionStorage.setItem("userId", data.user.id);
-        sessionStorage.setItem("token", data.token);
 
         setFlash("Login Successful");
 

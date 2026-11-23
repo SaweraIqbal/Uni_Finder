@@ -4,22 +4,21 @@
  * All level-gating is driven by profileRequirements.js — zero hardcoded rules here.
  */
 import { useState, useEffect, useCallback } from "react";
-import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import { fetchProfile, fetchCompleteness, saveProfile } from "../api/studentProfile";
-import { isSectionVisible } from "../config/profileRequirements";
-import { useAuth } from "../context/AuthContext";
+import { fetchProfile, fetchCompleteness, saveProfile } from "../../../api/studentProfile.js";
+import { isSectionVisible } from "../../../config/profileRequirements.js";
+import { useAuth } from "../../auth/AuthContext.jsx";
 
-import ProfileSummaryCard from "../components/profile/ProfileSummaryCard";
-import UnsavedWarning     from "../components/profile/UnsavedWarning";
+import ProfileSummaryCard from "../../../components/profile/ProfileSummaryCard.jsx";
+import UnsavedWarning     from "../../../components/profile/UnsavedWarning.jsx";
 
-import PersonalInfoSection      from "../components/profile/sections/PersonalInfoSection";
-import AcademicRecordsSection   from "../components/profile/sections/AcademicRecordsSection";
-import EntryTestSection         from "../components/profile/sections/EntryTestSection";
-import ResearchProfileSection   from "../components/profile/sections/ResearchProfileSection";
-import ReferencesSection        from "../components/profile/sections/ReferencesSection";
-import AdmissionPreferencesSection from "../components/profile/sections/AdmissionPreferencesSection";
+import PersonalInfoSection      from "../../../components/profile/sections/PersonalInfoSection.jsx";
+import AcademicRecordsSection   from "../../../components/profile/sections/AcademicRecordsSection.jsx";
+import EntryTestSection         from "../../../components/profile/sections/EntryTestSection.jsx";
+import ResearchProfileSection   from "../../../components/profile/sections/ResearchProfileSection.jsx";
+import ReferencesSection        from "../../../components/profile/sections/ReferencesSection.jsx";
+import AdmissionPreferencesSection from "../../../components/profile/sections/AdmissionPreferencesSection.jsx";
 
 // ── Section navigation config ─────────────────────────────────────────────────
 const SECTIONS = [
@@ -41,14 +40,25 @@ export default function StudentProfile() {
   const [anyEditOpen,   setAnyEditOpen]   = useState(false);
 
   // ── Load profile + completeness ─────────────────────────────────────────────
-  const loadProfile = useCallback(async () => {
-    const [profRes, compRes] = await Promise.all([fetchProfile(), fetchCompleteness()]);
-    if (profRes.ok && profRes.data) setProfile(profRes.data);
-    if (compRes.ok) setCompleteness(compRes.data);
-    setLoading(false);
-  }, []);
+  useEffect(() => {
+    let active = true;
+    Promise.all([fetchProfile(), fetchCompleteness()])
+      .then(([profRes, compRes]) => {
+        if (!active) return;
+        if (profRes.ok && profRes.data) setProfile(profRes.data);
+        if (compRes.ok) setCompleteness(compRes.data);
+      })
+      .catch((error) => {
+        console.error("Failed to load student profile:", error);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-  useEffect(() => { loadProfile(); }, [loadProfile]);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // ── Intersection observer: highlight active section in desktop nav ──────────
   useEffect(() => {
