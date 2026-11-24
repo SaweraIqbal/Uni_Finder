@@ -217,15 +217,16 @@ function App() {
               }
             />
             <Route path="/hostels/:id" element={<HostelDetailPage />} />
-            <Route
-              path="/hostel/dashboard"
-              element={
-                <ProtectedRoute role={["hostel", "campus_hostel"]}>
-                  <HostelOwnerDashboard />
-                </ProtectedRoute>
-              }
-            />
           </Route>
+
+          <Route
+            path="/hostel/dashboard"
+            element={
+              <ProtectedRoute role={["hostel", "campus_hostel"]}>
+                <HostelOwnerDashboard />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

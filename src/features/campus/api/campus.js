@@ -70,7 +70,9 @@ export async function listCampusImages(campusId) {
   return res.json();
 }
 export async function addCampusImage(formData) {
-  const res = await fetch(`${API}/api/campus/images`, {
+  const campusId = formData.get("campus_id");
+  if (!campusId) throw new Error("Campus ID is required to upload an image");
+  const res = await fetch(`${API}/api/campus/${encodeURIComponent(campusId)}/images`, {
     method: "POST",
     headers: authHeaders(),
     body: formData,
@@ -78,7 +80,7 @@ export async function addCampusImage(formData) {
   return { ok: res.ok, data: await res.json() };
 }
 export async function addCampusImageLink(payload) {
-  const res = await fetch(`${API}/api/campus/images`, {
+  const res = await fetch(`${API}/api/campus/${encodeURIComponent(payload.campus_id)}/images`, {
     method: "POST",
     headers: { ...authHeaders(), "Content-Type": "application/json" },
     body: JSON.stringify(payload),

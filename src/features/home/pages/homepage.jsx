@@ -1172,7 +1172,7 @@ function HomePage() {
           }}
         />
       </section>
-      <PublicHostelsSection />
+      {/* <PublicHostelsSection /> */}
     </div>
   );
 }

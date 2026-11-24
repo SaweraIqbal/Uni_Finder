@@ -63,9 +63,9 @@ export default function UniversityDetailPage() {
 
       <ContactAdmissions university={university} />
 
-      <UniversityGallery universityId={university?.id} />
+      {/* <UniversityGallery universityId={university?.id} /> */}
 
-      {error && (
+      {/* {error && (
         <div
           role="alert"
           className="
@@ -77,7 +77,7 @@ export default function UniversityDetailPage() {
           <span className="font-semibold">Note: </span>{error}
           <span className="text-slate-400"> Showing cached data.</span>
         </div>
-      )}
+      )} */}
     </main>
   );
 }

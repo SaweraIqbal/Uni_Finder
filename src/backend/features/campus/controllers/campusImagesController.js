@@ -5,15 +5,23 @@ import db from "../../../shared/db.js";
 import { UPLOADS_DIR } from "../../../shared/paths.js";
 
 export const addCampusImage = (req, res) => {
-  const { campus_id, caption, category } = req.body;
+  const { caption, category } = req.body;
+  const campus_id = req.params.campusId || req.body.campus_id;
   const externalUrl = typeof req.body.image_url === "string" ? req.body.image_url.trim() : "";
   if (!campus_id || (!req.file && !externalUrl))
     return res.status(400).json({ message: "campus_id and an image or image_url are required" });
+  if (req.body.campus_id && req.body.campus_id !== campus_id) {
+    if (req.file) {
+      fs.unlink(req.file.path)
+        .catch((error) => console.error("Campus image upload cleanup failed:", error.message));
+    }
+    return res.status(400).json({ message: "Campus ID does not match the upload destination." });
+  }
   if (req.file && (
     !["image/png", "image/jpeg", "image/webp"].includes(req.file.mimetype) ||
     req.file.size > 5 * 1024 * 1024
   )) {
-    fs.unlink(path.join(UPLOADS_DIR, path.basename(req.file.filename)))
+    fs.unlink(req.file.path)
       .catch((error) => console.error("Campus image upload cleanup failed:", error.message));
     return res.status(400).json({ message: "Choose a PNG, JPG, or WebP image up to 5 MB." });
   }
@@ -28,11 +36,13 @@ export const addCampusImage = (req, res) => {
     }
   }
 
-  const imageUrl = req.file ? `/uploads/${req.file.filename}` : externalUrl;
+  const imageUrl = req.file
+    ? `/uploads/campuses/${campus_id}/${req.file.filename}`
+    : externalUrl;
   const id = uuidv4();
   const discardUpload = () => {
     if (req.file) {
-      fs.unlink(path.join(UPLOADS_DIR, path.basename(req.file.filename)))
+      fs.unlink(req.file.path)
         .catch((error) => console.error("Campus image upload cleanup failed:", error.message));
     }
   };
@@ -109,9 +119,23 @@ export const deleteCampusImage = (req, res) => {
         if (!result.affectedRows)
           return res.status(404).json({ message: "Image not found" });
 
-        const match = /^\/uploads\/([^/\\]+)$/.exec(rows[0].image_url || "");
-        if (match && match[1] !== "." && match[1] !== ".." && path.basename(match[1]) === match[1]) {
-          const filePath = path.resolve(UPLOADS_DIR, match[1]);
+        const imageUrl = rows[0].image_url || "";
+        const legacyMatch = /^\/uploads\/([^/\\]+)$/.exec(imageUrl);
+        const campusMatch = /^\/uploads\/campuses\/([A-Za-z0-9_-]+)\/([^/\\]+)$/.exec(imageUrl);
+        const relativePath = campusMatch
+          && campusMatch[2] !== "."
+          && campusMatch[2] !== ".."
+          && path.basename(campusMatch[2]) === campusMatch[2]
+            ? path.join("campuses", campusMatch[1], campusMatch[2])
+          : legacyMatch && path.basename(legacyMatch[1]) === legacyMatch[1]
+            ? legacyMatch[1]
+            : null;
+        if (relativePath) {
+          const uploadRoot = path.resolve(UPLOADS_DIR) + path.sep;
+          const filePath = path.resolve(UPLOADS_DIR, relativePath);
+          if (!filePath.startsWith(uploadRoot)) {
+            return res.status(400).json({ message: "Invalid campus image path" });
+          }
           try {
             await fs.unlink(filePath);
           } catch (fileError) {

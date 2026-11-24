@@ -131,8 +131,9 @@ export default function HostelRegistrationStatusPage() {
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           {status !== "approved" && (
             <button
-              onClick={() => navigate("/hostel/dashboard", { replace: true })}
-              className="rounded-xl bg-[#ff6a00] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#e65f00]"
+              disabled
+              title="Available after your hostel is approved"
+              className="rounded-xl bg-[#ff6a00] px-5 py-2.5 text-sm font-semibold text-white opacity-40 cursor-not-allowed"
             >
               Complete hostel details
             </button>

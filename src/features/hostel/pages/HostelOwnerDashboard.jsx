@@ -1,6 +1,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
+import { setFlash } from "../../../shared/utils/flash";
 
 import HostelOwnerLayout, {
   NAV_ITEMS,
@@ -26,6 +28,7 @@ export default function HostelOwnerDashboard() {
   const [ownerName, setOwnerName] = useState("Hostel Owner");
 
   const navigate = useNavigate();
+  const { logout: authLogout } = useAuth();
   const user = useMemo(() => {
     try { return JSON.parse(sessionStorage.getItem("user") || "{}"); }
     catch { return {}; }
@@ -69,6 +72,16 @@ export default function HostelOwnerDashboard() {
           campusHostel ? hostel.hostel_type === "university" : hostel.hostel_type === "private"
         );
         const list = roleHostels;
+
+        const hasApproved = list.some((hostel) => hostel.status === "approved");
+        if (!hasApproved) {
+          navigate(
+            list.length ? "/hostel/registration-status" : `/hostel/register/${registrationRole}`,
+            { replace: true }
+          );
+          return;
+        }
+
         setHostels(list);
 
         setSelectedHostelId((previousId) => {
@@ -160,8 +173,11 @@ export default function HostelOwnerDashboard() {
   };
 
   const handleSignOut = () => {
-    sessionStorage.removeItem("token");
-    navigate("/login");
+    const name = (user.name || user.full_name || "").split(" ")[0];
+    authLogout();
+    sessionStorage.clear();
+    setFlash(name ? `👋 Thanks ${name}, see you soon!` : "👋 Thanks for visiting — see you soon!");
+    navigate("/login", { replace: true });
   };
 
   return (

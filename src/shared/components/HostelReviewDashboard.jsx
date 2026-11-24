@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   Clock3,
@@ -59,6 +59,7 @@ export default function HostelReviewDashboard({ reviewer, campus, onQueueChange 
   const [filter, setFilter] = useState("All");
   const [selected, setSelected] = useState(null);
   const [rejectReason, setRejectReason] = useState("");
+  const rejectTextareaRef = useRef(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -114,6 +115,8 @@ export default function HostelReviewDashboard({ reviewer, campus, onQueueChange 
     if (!hostel) return;
     if (decision === "rejected" && rejectReason.trim().length < 10) {
       setError("Write a rejection reason of at least 10 characters so the owner knows what to fix.");
+      rejectTextareaRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      rejectTextareaRef.current?.focus();
       return;
     }
 
@@ -332,13 +335,17 @@ export default function HostelReviewDashboard({ reviewer, campus, onQueueChange 
                 <section>
                   <p className="mb-2 text-xs uppercase tracking-wide text-slate-400">Rejection reason (needed only for reject)</p>
                   <textarea
+                    ref={rejectTextareaRef}
                     value={rejectReason}
                     onChange={(event) => setRejectReason(event.target.value)}
                     rows={3}
                     maxLength={2000}
                     placeholder="Tell the owner exactly what to fix, minimum 10 characters."
-                    className="w-full resize-y rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-orange-400"
+                    className={`w-full resize-y rounded-xl border p-3 text-sm outline-none focus:border-orange-400 ${rejectReason.length > 0 && rejectReason.trim().length < 10 ? "border-red-400 bg-red-50" : "border-slate-200"}`}
                   />
+                  <p className={`mt-1 text-right text-xs ${rejectReason.trim().length < 10 ? "text-slate-400" : "text-emerald-600"}`}>
+                    {rejectReason.trim().length} / 10 min chars
+                  </p>
                 </section>
               )}
             </div>
@@ -347,7 +354,7 @@ export default function HostelReviewDashboard({ reviewer, campus, onQueueChange 
               <button disabled={busy} onClick={() => setSelected(null)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:opacity-50">Close</button>
               {selected.status.startsWith("pending_") && (
                 <>
-                  <button disabled={busy} onClick={() => review(selected, "rejected")} className="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 disabled:opacity-50">Reject</button>
+                  <button disabled={busy || rejectReason.trim().length < 10} onClick={() => review(selected, "rejected")} className="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 disabled:opacity-40 disabled:cursor-not-allowed">Reject</button>
                   <button disabled={busy} onClick={() => review(selected, "approved")} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
                     {busy
                       ? "Saving..."

@@ -1,6 +1,6 @@
 import express from "express";
 import { verifyToken, authorizeRoles } from "../../shared/middleware/authMiddleware.js";
-import { upload } from "../../shared/middleware/upload.js";
+import { campusImageUpload, verifyCampusImageOwner } from "./middleware/campusImageUpload.js";
 import {
   campusHostelPhotoUpload,
   campusHostelExtraPhotoUpload,
@@ -86,7 +86,7 @@ router.get("/campus/:campusId/overview-stats",   ...campusAuth, getOverviewStats
 router.get("/campus/:campusId/activity",         ...campusAuth, getCampusActivity);
 
 router.get   ("/campus/:campusId/images",          listCampusImages);
-router.post  ("/campus/images",                    ...campusAuth, upload.single("image"), addCampusImage);
+router.post  ("/campus/:campusId/images",           ...campusAuth, verifyCampusImageOwner, campusImageUpload.single("image"), addCampusImage);
 router.delete("/campus/images/:imageId",           ...campusAuth, deleteCampusImage);
 router.put   ("/campus/images/:imageId/feature",   ...campusAuth, featureCampusImage);
 
