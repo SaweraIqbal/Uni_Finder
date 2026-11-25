@@ -520,7 +520,7 @@ function FeeAndPrograms({ campuses, selectedProgram, onProgramChange }) {
   return (
     <div className="space-y-5">
       {/* Program search + picker */}
-      <div className="space-y-2">
+      {/* <div className="space-y-2">
         <div className="relative">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
@@ -564,7 +564,7 @@ function FeeAndPrograms({ campuses, selectedProgram, onProgramChange }) {
             })}
           </div>
         )}
-      </div>
+      </div> */}
 
       {/* Side-by-side comparison for the selected program */}
       {selectedProgram && selectedEntry && (
@@ -1499,29 +1499,6 @@ export default function CompareCampusesPage() {
           addingCampusId={addingCampusId}
         />
       )}
-
-      {/* Sticky top bar */}
-      <div className="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
-          <button type="button" onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-orange-500 transition-colors flex-shrink-0">
-            <ArrowLeft size={16} /> Back
-          </button>
-          <div className="flex items-center gap-2 min-w-0">
-            <GraduationCap size={17} className="text-orange-500 flex-shrink-0" />
-            <h1 className="text-sm font-bold text-gray-800 truncate">
-              Comparing {campuses.length} Campus{campuses.length !== 1 ? "es" : ""}
-            </h1>
-          </div>
-          <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
-            {campuses.map((c, i) => (
-              <span key={c.id} className={`text-[10px] font-bold px-2.5 py-1 rounded-full text-white ${COL_DOT[i]}`}>
-                {i + 1}. {c.name.length > 18 ? c.name.slice(0, 16) + "…" : c.name}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
 

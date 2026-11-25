@@ -8,6 +8,7 @@ import "react-toastify/dist/ReactToastify.css";
 
 import { fetchProfile, fetchCompleteness, saveProfile } from "../../../api/studentProfile.js";
 import { isSectionVisible } from "../../../config/profileRequirements.js";
+import { fileUrl } from "../../../shared/api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
 
 import ProfileSummaryCard from "../../../components/profile/ProfileSummaryCard.jsx";
@@ -101,8 +102,7 @@ export default function StudentProfile() {
     if (profRes.ok && profRes.data) {
       setProfile(profRes.data);
       // Also keep AuthContext in sync so the navbar avatar refreshes
-      const fullUrl = url.startsWith("http") ? url : `http://localhost:5000${url}`;
-      updateUser({ avatar: fullUrl });
+      updateUser({ avatar: fileUrl(url) });
     }
   }, [updateUser]);
 

@@ -3,7 +3,20 @@ export const API = (import.meta.env.VITE_API_URL || "http://localhost:5000").rep
 export const authHeaders = () => ({
   Authorization: `Bearer ${sessionStorage.getItem("token")}`,
 });
-export const fileUrl = (p) => (p ? `${API}${p}` : null);
+export const fileUrl = (p) => {
+  if (!p) return null;
+
+  const url = new URL(p, `${API}/`);
+  const apiUrl = new URL(API);
+  if (
+    ["localhost", "127.0.0.1"].includes(url.hostname) &&
+    !["localhost", "127.0.0.1"].includes(apiUrl.hostname)
+  ) {
+    url.protocol = apiUrl.protocol;
+    url.host = apiUrl.host;
+  }
+  return url.toString();
+};
 
 export async function signup(payload) {
   const res = await fetch(`${API}/api/auth/signup`, {

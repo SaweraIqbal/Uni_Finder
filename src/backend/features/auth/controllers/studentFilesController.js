@@ -1,7 +1,7 @@
 /**
  * studentFilesController.js
  * Handles private file upload, authenticated serve, and deletion.
- * Files live at: /uploads/students/{userId}/{filename}
+ * Files live at: /uploads/students/{userId}/documents/{filename}
  * Ownership check: filename must be in one of the student's tables or
  * the userId directory segment must match the logged-in user.
  */
@@ -12,7 +12,9 @@ import { fileURLToPath } from "url";
 import db from "../../../shared/db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const STUDENTS_DIR = path.resolve(__dirname, "..", "..", "uploads", "students");
+const STUDENTS_DIR = path.resolve(__dirname, "..", "..", "..", "uploads", "students");
+const studentDocumentsDir = (userId) =>
+  path.join(STUDENTS_DIR, String(userId).replace(/[^a-zA-Z0-9_-]/g, ""), "documents");
 
 const q = (sql, values = []) =>
   new Promise((resolve, reject) =>
@@ -20,15 +22,15 @@ const q = (sql, values = []) =>
   );
 
 // ── POST /api/student/upload/avatar ──────────────────────────────────────────
-// Profile photo — stored in /uploads/students/avatars/{userId}_avatar{ext}
-// Served publicly as /uploads/students/avatars/{filename} (no auth needed)
+// Profile photo — stored in /uploads/students/{userId}/avatar/avatar{ext}
+// Served publicly by the avatar-only static route (no auth needed)
 export const uploadAvatarFile = async (req, res) => {
   if (!req.file) return res.status(400).json({ message: "No file received" });
 
   const userId   = req.user.id;
   const filename = req.file.filename;
-  // Public URL — served by Express static middleware
-  const url = `/uploads/students/avatars/${filename}`;
+  const safeUserId = String(userId).replace(/[^a-zA-Z0-9_-]/g, "");
+  const url = `/uploads/students/${safeUserId}/avatar/${filename}`;
 
   try {
     // Persist to both tables
@@ -51,7 +53,7 @@ export const uploadAvatarFile = async (req, res) => {
 };
 
 // ── POST /api/student/upload ──────────────────────────────────────────────────
-// multer has already processed the file and placed it in uploads/students/{userId}/
+// multer stores documents under uploads/students/{userId}/documents/
 // req.file = { filename, path, size, mimetype }
 export const uploadFile = async (req, res) => {
   if (!req.file) {
@@ -103,13 +105,13 @@ export const serveFile = (req, res) => {
   // Sanitize: no path traversal
   const safeFilename = path.basename(filename);
   const safeUserId   = String(userId).replace(/[^a-zA-Z0-9_-]/g, "");
-  const filePath     = path.join(STUDENTS_DIR, safeUserId, safeFilename);
+  const filePath     = path.join(studentDocumentsDir(safeUserId), safeFilename);
 
   if (!fs.existsSync(filePath)) {
     return res.status(404).json({ message: "File not found" });
   }
 
-  // Extra guard: resolved path must stay inside the student's folder
+  // Extra guard: resolved path must stay inside the student's document folder
   const resolvedPath  = path.resolve(filePath);
   const resolvedBase  = path.resolve(path.join(STUDENTS_DIR, safeUserId));
   if (!resolvedPath.startsWith(resolvedBase + path.sep) &&
@@ -128,7 +130,7 @@ export const deleteFile = async (req, res) => {
 
     const safeFilename = path.basename(filename);
     const safeUserId   = String(userId).replace(/[^a-zA-Z0-9_-]/g, "");
-    const filePath     = path.join(STUDENTS_DIR, safeUserId, safeFilename);
+    const filePath     = path.join(studentDocumentsDir(safeUserId), safeFilename);
 
     // Delete from disk if it exists
     if (fs.existsSync(filePath)) {
@@ -220,7 +222,7 @@ export const getDocuments = async (req, res) => {
       if (!url) return; // only include present files in the list
       const safeFilename = path.basename(url);
       const safeUserId   = String(userId).replace(/[^a-zA-Z0-9_-]/g, "");
-      const filePath     = path.join(STUDENTS_DIR, safeUserId, safeFilename);
+      const filePath     = path.join(studentDocumentsDir(safeUserId), safeFilename);
       let size = null;
       let uploaded_at = null;
       try {

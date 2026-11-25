@@ -104,7 +104,9 @@ const campusGridColumns = (count) =>
 const campusCardGridColumns = (count) =>
   count === 1 ? "grid-cols-1" : count === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-3";
 
-const dash    = (v) => (v == null || v === "" || v === 0 || v === "0" ? "—" : v);
+const dash    = (v) => (v == null || v === "" || v === 0 || v === "0"
+  ? <span className="text-sm italic text-slate-300">Not provided</span>
+  : v);
 const Rs      = (n) => (n ? `Rs ${Number(n).toLocaleString("en-PK")}` : "—");
 const programDisplayName = (program) => {
   const degree = program.degree_type || "";
@@ -151,43 +153,52 @@ function levelBadge(lvl) {
   })[lvl] || "bg-gray-50 text-gray-600 border-gray-200";
 }
 
-function Section({ title, icon: Icon, children, defaultOpen = true, priority = false, badge }) {
+function Section({ title, icon: Icon, children, defaultOpen = true, priority = false, badge, headerExtra }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className={`rounded-2xl border ${priority ? "border-orange-200" : "border-gray-200"} bg-white overflow-hidden shadow-sm`}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className={`w-full flex items-center justify-between px-5 py-4 text-left ${
-          priority ? "bg-orange-50 hover:bg-orange-100" : "bg-gray-50 hover:bg-gray-100"
-        } transition-colors`}
+    <div className={`rounded-2xl border ${priority ? "border-orange-200" : "border-slate-200/70"} bg-white overflow-hidden shadow-sm`}>
+      <div
+        className={`w-full flex items-center justify-between px-6 text-left h-12 ${
+          priority ? "bg-orange-50" : "bg-white"
+        } border-b border-slate-100`}
       >
-        <div className="flex items-center gap-2.5">
-          {Icon && <Icon size={17} className={priority ? "text-orange-500" : "text-gray-400"} strokeWidth={1.75} />}
-          <span className={`text-sm font-bold ${priority ? "text-orange-700" : "text-gray-700"}`}>{title}</span>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className={`flex items-center gap-2.5 flex-1 min-w-0 h-full ${
+            priority ? "hover:bg-orange-100" : "hover:bg-slate-50"
+          } transition-colors -mx-6 px-6`}
+        >
+          {Icon && <Icon size={15} className={priority ? "text-orange-500" : "text-slate-400"} strokeWidth={1.75} />}
+          <span className={`text-base font-semibold ${priority ? "text-orange-700" : "text-slate-800"}`}>{title}</span>
           {badge != null && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-200 text-gray-600">{badge}</span>
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">{badge}</span>
           )}
+        </button>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {headerExtra}
+          <button type="button" onClick={() => setOpen((v) => !v)} className="p-1">
+            {open ? <ChevronUp size={15} className="text-slate-400" />
+                  : <ChevronDown size={15} className="text-slate-400" />}
+          </button>
         </div>
-        {open ? <ChevronUp size={15} className="text-gray-400 flex-shrink-0" />
-               : <ChevronDown size={15} className="text-gray-400 flex-shrink-0" />}
-      </button>
-      {open && <div className="p-5">{children}</div>}
+      </div>
+      {open && <div className="p-6">{children}</div>}
     </div>
   );
 }
 
 function CompareGrid({ rows, campuses }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm border-collapse min-w-[420px]">
+    <div>
+      <table className="w-full text-sm border-collapse">
         <tbody>
           {rows.map(({ label, values }) => (
-            <tr key={label} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60">
-              <td className="py-3 pr-4 text-xs font-semibold text-gray-500 whitespace-nowrap w-36 align-top">{label}</td>
+            <tr key={label} className="border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors">
+              <td className="py-3.5 pr-4 text-xs font-medium uppercase tracking-wide text-slate-400 whitespace-nowrap w-36 align-top">{label}</td>
               {values.slice(0, campuses.length).map((val, i) => (
-                <td key={i} className="py-3 px-2 text-sm text-gray-800 align-top" style={{ width: `${60 / campuses.length}%` }}>
-                  {val ?? "—"}
+                <td key={i} className="py-3.5 px-2 text-sm text-slate-800 align-top" style={{ width: `${60 / campuses.length}%` }}>
+                  {val ?? <span className="text-sm italic text-slate-300">Not provided</span>}
                 </td>
               ))}
             </tr>
@@ -641,21 +652,6 @@ function DistanceSection({ campuses, userCoords, locationError, requestLocation,
   return (
     <div className="space-y-4">
 
-      {!userCoords && (
-        <div className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-blue-50 border border-blue-200">
-          <Navigation size={15} className="text-blue-500 flex-shrink-0" />
-          <p className="text-sm text-blue-700 flex-1 min-w-0">Share your location to see driving distances.</p>
-          <button type="button" onClick={requestLocation}
-            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors flex-shrink-0">
-            Use my GPS
-          </button>
-          <button type="button" onClick={onOpenMap}
-            className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-blue-300 text-blue-700 hover:bg-blue-100 transition-colors flex-shrink-0">
-            Pick on map
-          </button>
-        </div>
-      )}
-
       {locationError && (
         <div className="flex items-center gap-3 p-3 rounded-xl bg-amber-50 border border-amber-200">
           <AlertCircle size={15} className="text-amber-500 flex-shrink-0" />
@@ -768,8 +764,10 @@ function DistanceSection({ campuses, userCoords, locationError, requestLocation,
 }
 
 function HostelsSection({ campuses }) {
+  // identity top-border per campus index
+  const TOP_BORDER = ["border-t-[3px] border-t-orange-500", "border-t-[3px] border-t-slate-500", "border-t-[3px] border-t-emerald-500"];
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className={`grid gap-3 ${campusGridColumns(campuses.length)}`}>
         {campuses.map((c, i) => {
           const live  = (c.hostels || []).filter((h) => h.status === "live" || !h.status);
@@ -777,18 +775,20 @@ function HostelsSection({ campuses }) {
           const girls = live.filter((h) => h.gender === "Girls");
           const prices = live.map((h) => Number(h.rent_min)).filter((n) => n > 0);
           return (
-            <div key={c.id} className={`rounded-xl border-2 p-4 ${COL_BG[i]} ${COL_BORDER[i]}`}>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-3 truncate">{c.name}</p>
+            <div key={c.id} className={`rounded-xl border border-slate-200/70 bg-white p-4 ${TOP_BORDER[i]}`}>
+              <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400 mb-3 truncate">{c.name}</p>
               {live.length === 0 ? (
-                <p className="text-sm text-gray-400">No hostel listed</p>
+                <p className="text-sm italic text-slate-300">Not provided</p>
               ) : (
                 <div className="space-y-2">
-                  <p className="text-xl font-bold text-gray-800">{live.length} <span className="text-sm font-normal text-gray-500">hostel{live.length !== 1 ? "s" : ""}</span></p>
+                  <p className="text-3xl font-semibold text-slate-800">{live.length} <span className="text-sm font-normal text-slate-400">hostel{live.length !== 1 ? "s" : ""}</span></p>
                   <div className="flex flex-wrap gap-1">
                     {boys.length  > 0 && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">{boys.length} Boys</span>}
                     {girls.length > 0 && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">{girls.length} Girls</span>}
                   </div>
-                  {prices.length > 0 && <p className="text-xs text-gray-600">From <span className="font-semibold text-orange-600">{Rs(Math.min(...prices))}/mo</span></p>}
+                  {prices.length > 0 && (
+                    <p className="text-xs text-slate-600">From <span className="font-semibold text-slate-800">{Rs(Math.min(...prices))}/mo</span></p>
+                  )}
                 </div>
               )}
             </div>
@@ -800,7 +800,7 @@ function HostelsSection({ campuses }) {
         { label: "Girls Hostels", values: campuses.map((c) => (c.hostels || []).filter((h) => h.gender === "Girls").length || "—") },
         { label: "Starting Rent", values: campuses.map((c) => {
             const prices = (c.hostels || []).map((h) => Number(h.rent_min)).filter((n) => n > 0);
-            return prices.length ? Rs(Math.min(...prices)) + "/mo" : "—";
+            return prices.length ? <span className="font-semibold text-slate-800">{Rs(Math.min(...prices))}/mo</span> : "—";
           })
         },
         { label: "Hostel Types",  values: campuses.map((c) => {
@@ -816,51 +816,82 @@ function HostelsSection({ campuses }) {
 function ScholarshipsSection({ campuses }) {
   const [drawer, setDrawer] = useState(null);
   const lists = campuses.map((c) => (Array.isArray(c.scholarships) ? c.scholarships : []));
+  const TOP_BORDER = ["border-t-[3px] border-t-orange-500", "border-t-[3px] border-t-slate-500", "border-t-[3px] border-t-emerald-500"];
+  const DRAWER_ACCENT = ["border-l-orange-500", "border-l-slate-500", "border-l-emerald-500"];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className={`grid gap-3 ${campusGridColumns(campuses.length)}`}>
         {campuses.map((c, i) => (
-          <div key={c.id} className={`rounded-xl border-2 p-5 text-center ${COL_BG[i]} ${COL_BORDER[i]}`}>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2 truncate">{c.name}</p>
-            <p className="text-3xl font-bold text-gray-800">{lists[i].length}</p>
-            <p className="text-xs text-gray-500 mb-3">scholarship{lists[i].length !== 1 ? "s" : ""} available</p>
-            {lists[i].length > 0 && (
+          <div key={c.id} className={`rounded-xl border border-slate-200/70 bg-white p-5 text-center ${TOP_BORDER[i]}`}>
+            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400 mb-2 truncate">{c.name}</p>
+            <p className="text-3xl font-semibold text-slate-800">{lists[i].length}</p>
+            <p className="text-xs text-slate-400 mb-4">scholarship{lists[i].length !== 1 ? "s" : ""} available</p>
+            {lists[i].length > 0 ? (
               <button type="button" onClick={() => setDrawer(i)}
-                className={`text-xs font-semibold px-3 py-1.5 rounded-lg border-2 transition-colors ${COL_BORDER[i]} ${COL_TEXT[i]} bg-white hover:bg-white/70`}>
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-orange-500 text-white hover:bg-orange-600 transition-colors">
                 View Details →
               </button>
+            ) : (
+              <span className="text-xs italic text-slate-300">Not provided</span>
             )}
           </div>
         ))}
       </div>
 
       {drawer !== null && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-          style={{ background: "rgba(15,23,42,0.45)" }} onClick={() => setDrawer(null)}>
-          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}>
-            <div className={`flex items-center justify-between px-5 py-4 border-b border-gray-100 ${COL_BG[drawer]}`}>
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+          onClick={() => setDrawer(null)}
+        >
+          <div
+            className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Drawer header */}
+            <div className={`flex items-center justify-between px-6 py-4 border-b border-slate-100 border-l-4 ${DRAWER_ACCENT[drawer]}`}>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">{campuses[drawer].name}</p>
-                <h3 className="text-sm font-bold text-gray-800 mt-0.5">{lists[drawer].length} Scholarship{lists[drawer].length !== 1 ? "s" : ""}</h3>
+                <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">{campuses[drawer].name}</p>
+                <h3 className="text-base font-semibold text-slate-800 mt-0.5">
+                  {lists[drawer].length} Scholarship{lists[drawer].length !== 1 ? "s" : ""}
+                </h3>
               </div>
-              <button type="button" onClick={() => setDrawer(null)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:bg-white/80 transition-colors" aria-label="Close">
+              <button
+                type="button"
+                onClick={() => setDrawer(null)}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 transition-colors"
+                aria-label="Close"
+              >
                 <X size={16} />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
-              {lists[drawer].map((s, idx) => (
-                <div key={idx} className="px-5 py-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-semibold text-gray-800 leading-snug">{s.name || "—"}</p>
-                    {s.coverage && <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-100 text-orange-700 flex-shrink-0">{s.coverage}</span>}
-                  </div>
-                  {s.type     && <p className="text-[11px] text-gray-400 mt-0.5">{s.type}</p>}
-                  {s.criteria && <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">{s.criteria}</p>}
+
+            {/* Drawer body */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {lists[drawer].length === 0 ? (
+                <div className="py-12 text-center">
+                  <p className="text-sm italic text-slate-300">Nothing published yet</p>
                 </div>
-              ))}
+              ) : (
+                lists[drawer].map((s, idx) => (
+                  <div key={idx} className="rounded-xl border border-slate-100 bg-white p-4 hover:border-slate-200 hover:bg-slate-50/60 transition-colors">
+                    <div className="flex items-start justify-between gap-3 mb-1.5">
+                      <p className="text-sm font-semibold text-slate-800 leading-snug">{s.name || "—"}</p>
+                      {s.coverage && (
+                        <span className="flex-shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700">
+                          {s.coverage}
+                        </span>
+                      )}
+                    </div>
+                    {s.type && (
+                      <p className="text-xs uppercase tracking-wide text-slate-400 mb-1.5">{s.type}</p>
+                    )}
+                    {s.criteria && (
+                      <p className="text-sm text-slate-600 leading-relaxed">{s.criteria}</p>
+                    )}
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -870,6 +901,8 @@ function ScholarshipsSection({ campuses }) {
 }
 
 function FacilitiesSection({ campuses }) {
+  const TOP_BORDER = ["border-t-[3px] border-t-orange-500", "border-t-[3px] border-t-slate-500", "border-t-[3px] border-t-emerald-500"];
+
   const allIds = useMemo(() => {
     const s = new Set();
     campuses.forEach((c) => (c.facilities?.selected_ids || []).forEach((id) => s.add(id)));
@@ -877,58 +910,77 @@ function FacilitiesSection({ campuses }) {
   }, [campuses]);
 
   if (allIds.length === 0)
-    return <p className="text-sm text-gray-400 text-center py-8">No facility data published for these campuses.</p>;
+    return <p className="text-sm text-slate-400 text-center py-8">No facility data published for these campuses.</p>;
 
   return (
     <div className="space-y-6">
+      {/* Campus summary stat cards */}
       <div className={`grid gap-3 ${campusGridColumns(campuses.length)}`}>
         {campuses.map((c, i) => {
           const count = (c.facilities?.selected_ids || []).filter((id) => allIds.includes(id)).length;
           return (
-            <div key={c.id} className={`rounded-xl border-2 p-3 flex items-center gap-3 ${COL_BG[i]} ${COL_BORDER[i]}`}>
+            <div key={c.id} className={`rounded-xl border border-slate-200/70 bg-white p-3 flex items-center gap-3 ${TOP_BORDER[i]}`}>
               <span className={`w-3 h-3 rounded-full flex-shrink-0 ${COL_DOT[i]}`} />
               <div className="min-w-0">
-                <p className="text-xs font-bold text-gray-700 truncate">{c.name}</p>
-                <p className={`text-xs font-semibold ${COL_TEXT[i]}`}>{count} of {allIds.length} facilities</p>
+                <p className="text-xs font-semibold text-slate-700 truncate">{c.name}</p>
+                <p className="text-xs text-slate-400">{count} of {allIds.length} facilities</p>
               </div>
             </div>
           );
         })}
       </div>
+
+      {/* Facility tiles */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         {allIds.map((id) => {
           const { label, Icon } = FACILITIES.find((f) => f.id === id);
           const campusHas = campuses.map((c) => (c.facilities?.selected_ids || []).includes(id));
           const allHave   = campusHas.every(Boolean);
           const noneHave  = campusHas.every((v) => !v);
+          const statusDot = allHave ? "bg-emerald-500" : noneHave ? "bg-slate-300" : "bg-amber-400";
+          const statusChip = allHave
+            ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+            : noneHave
+            ? "bg-slate-50 border-slate-200 text-slate-400"
+            : "bg-amber-50 border-amber-200 text-amber-700";
+          const chipLabel = allHave ? "All" : noneHave ? "None" : "Some";
           return (
-            <div key={id} className={`rounded-xl border p-3 flex flex-col gap-2 ${allHave ? "border-emerald-200 bg-emerald-50" : noneHave ? "border-gray-100 bg-gray-50 opacity-50" : "border-amber-100 bg-amber-50/50"}`}>
+            <div key={id} className="rounded-xl border border-slate-200 bg-white p-3 flex flex-col gap-2.5 hover:border-slate-300 transition-colors">
               <div className="flex items-center gap-2">
-                <Icon size={15} strokeWidth={1.75} className={allHave ? "text-emerald-600" : noneHave ? "text-gray-300" : "text-amber-500"} />
-                <span className="text-xs font-semibold text-gray-700 leading-tight">{label}</span>
+                <Icon size={15} strokeWidth={1.75} className="text-slate-500 flex-shrink-0" />
+                <span className="text-xs font-semibold text-slate-700 leading-tight">{label}</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                {campuses.map((_, ci) => (
-                  <span key={ci} title={`Campus ${ci + 1}: ${campusHas[ci] ? "Yes" : "No"}`}
-                    className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold text-white flex-shrink-0 ${campusHas[ci] ? COL_DOT[ci] : "bg-gray-200"}`}>
-                    {ci + 1}
-                  </span>
-                ))}
-                {allHave  && <span className="text-[10px] text-emerald-600 font-semibold ml-1">All</span>}
-                {noneHave && <span className="text-[10px] text-gray-400 font-semibold ml-1">None</span>}
+              <div className="flex items-center gap-2">
+                <span className={`w-2 h-2 rounded-full flex-shrink-0 ${statusDot}`} />
+                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${statusChip}`}>{chipLabel}</span>
+                <div className="flex items-center gap-1 ml-auto">
+                  {campuses.map((_, ci) => (
+                    <span
+                      key={ci}
+                      title={`Campus ${ci + 1}: ${campusHas[ci] ? "Yes" : "No"}`}
+                      className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold text-white flex-shrink-0 ${campusHas[ci] ? COL_DOT[ci] : "bg-slate-200"}`}
+                    >
+                      {ci + 1}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           );
         })}
       </div>
-      <div className="flex flex-wrap items-center gap-4 text-[11px] text-gray-500 pt-1">
-        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" /> All campuses have it</span>
-        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-amber-400 inline-block" /> Some campuses have it</span>
-        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-gray-200 inline-block" /> None have it</span>
+
+      {/* Legend */}
+      <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-500 pt-1">
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> All campuses</span>
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" /> Some campuses</span>
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block" /> None</span>
       </div>
+
+      {/* Campus environment */}
       {campuses.some((c) => c.facilities?.dress_code || c.facilities?.class_timings || c.facilities?.attendance_policy) && (
-        <div className="border-t border-gray-100 pt-4">
-          <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Campus Environment</p>
+        <div className="border-t border-slate-100 pt-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-400 mb-3">Campus Environment</p>
           <CompareGrid campuses={campuses} rows={[
             { label: "Dress Code",        values: campuses.map((c) => dash(c.facilities?.dress_code)) },
             { label: "Class Timings",     values: campuses.map((c) => dash(c.facilities?.class_timings)) },
@@ -943,54 +995,80 @@ function FacilitiesSection({ campuses }) {
 function SocietiesSection({ campuses }) {
   const [drawer, setDrawer] = useState(null);
   const lists = campuses.map((c) => (Array.isArray(c.societies) ? c.societies : []));
+  const TOP_BORDER = ["border-t-[3px] border-t-orange-500", "border-t-[3px] border-t-slate-500", "border-t-[3px] border-t-emerald-500"];
+  const DRAWER_ACCENT = ["border-l-orange-500", "border-l-slate-500", "border-l-emerald-500"];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className={`grid gap-3 ${campusGridColumns(campuses.length)}`}>
         {campuses.map((c, i) => (
-          <div key={c.id} className={`rounded-xl border-2 p-5 text-center ${COL_BG[i]} ${COL_BORDER[i]}`}>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2 truncate">{c.name}</p>
+          <div key={c.id} className={`rounded-xl border border-slate-200/70 bg-white p-5 text-center ${TOP_BORDER[i]}`}>
+            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400 mb-2 truncate">{c.name}</p>
             {lists[i].length > 0 ? (
               <>
-                <p className="text-3xl font-bold text-gray-800">{lists[i].length}</p>
-                <p className="text-xs text-gray-500 mb-3">societ{lists[i].length !== 1 ? "ies" : "y"} available</p>
+                <p className="text-3xl font-semibold text-slate-800">{lists[i].length}</p>
+                <p className="text-xs text-slate-400 mb-4">societ{lists[i].length !== 1 ? "ies" : "y"} available</p>
                 <button type="button" onClick={() => setDrawer(i)}
-                  className={`text-xs font-semibold px-3 py-1.5 rounded-lg border-2 transition-colors ${COL_BORDER[i]} ${COL_TEXT[i]} bg-white hover:bg-white/70`}>
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-orange-500 text-white hover:bg-orange-600 transition-colors">
                   View Details →
                 </button>
               </>
             ) : (
-              <p className="text-sm font-semibold text-gray-500 py-2">Not published</p>
+              <>
+                <p className="text-3xl font-semibold text-slate-300">0</p>
+                <p className="text-sm italic text-slate-300 mt-2">Not provided</p>
+              </>
             )}
           </div>
         ))}
       </div>
 
       {drawer !== null && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-          style={{ background: "rgba(15,23,42,0.45)" }} onClick={() => setDrawer(null)}>
-          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}>
-            <div className={`flex items-center justify-between px-5 py-4 border-b border-gray-100 ${COL_BG[drawer]}`}>
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+          onClick={() => setDrawer(null)}
+        >
+          <div
+            className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Drawer header */}
+            <div className={`flex items-center justify-between px-6 py-4 border-b border-slate-100 border-l-4 ${DRAWER_ACCENT[drawer]}`}>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">{campuses[drawer].name}</p>
-                <h3 className="text-sm font-bold text-gray-800 mt-0.5">
+                <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">{campuses[drawer].name}</p>
+                <h3 className="text-base font-semibold text-slate-800 mt-0.5">
                   {lists[drawer].length} Societ{lists[drawer].length !== 1 ? "ies" : "y"} &amp; Club{lists[drawer].length !== 1 ? "s" : ""}
                 </h3>
               </div>
-              <button type="button" onClick={() => setDrawer(null)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:bg-white/80 transition-colors" aria-label="Close">
+              <button
+                type="button"
+                onClick={() => setDrawer(null)}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 transition-colors"
+                aria-label="Close"
+              >
                 <X size={16} />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
-              {lists[drawer].map((society, idx) => (
-                <div key={society.id || idx} className="px-5 py-4">
-                  <p className="text-sm font-semibold text-gray-800 leading-snug">{society.name || "—"}</p>
-                  {society.category && <p className="text-[11px] text-gray-400 mt-0.5">{society.category}</p>}
-                  {society.description && <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">{society.description}</p>}
+
+            {/* Drawer body */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {lists[drawer].length === 0 ? (
+                <div className="py-12 text-center">
+                  <p className="text-sm italic text-slate-300">Nothing published yet</p>
                 </div>
-              ))}
+              ) : (
+                lists[drawer].map((society, idx) => (
+                  <div key={society.id || idx} className="rounded-xl border border-slate-100 bg-white p-4 hover:border-slate-200 hover:bg-slate-50/60 transition-colors">
+                    <p className="text-sm font-semibold text-slate-800 leading-snug mb-1">{society.name || "—"}</p>
+                    {society.category && (
+                      <p className="text-xs uppercase tracking-wide text-slate-400 mb-1.5">{society.category}</p>
+                    )}
+                    {society.description && (
+                      <p className="text-sm text-slate-600 leading-relaxed">{society.description}</p>
+                    )}
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -1410,9 +1488,9 @@ export default function CompareCampusesPage() {
   ];
 
   const contactRows = [
-    { label: "Phone",        values: campuses.map((c) => c.phone    ? <a href={`tel:${c.phone}`}    className="text-orange-600 hover:underline">{c.phone}</a>    : "—") },
-    { label: "WhatsApp",     values: campuses.map((c) => c.whatsapp ? <a href={`https://wa.me/${c.whatsapp.replace(/[^0-9]/g,"")}`} target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">{c.whatsapp}</a> : "—") },
-    { label: "Email",        values: campuses.map((c) => c.email    ? <a href={`mailto:${c.email}`}  className="text-orange-600 hover:underline">{c.email}</a>    : "—") },
+    { label: "Phone",        values: campuses.map((c) => c.phone    ? <a href={`tel:${c.phone}`}    className="font-semibold text-slate-800 hover:underline underline-offset-2 transition-all">{c.phone}</a>    : "—") },
+    { label: "WhatsApp",     values: campuses.map((c) => c.whatsapp ? <a href={`https://wa.me/${c.whatsapp.replace(/[^0-9]/g,"")}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-700 hover:underline underline-offset-2 transition-all">{c.whatsapp}</a> : "—") },
+    { label: "Email",        values: campuses.map((c) => c.email    ? <a href={`mailto:${c.email}`}  className="font-semibold text-slate-800 hover:underline underline-offset-2 transition-all">{c.email}</a>    : "—") },
     { label: "Office Hours", values: campuses.map((c) => dash(c.office_hours)) },
   ];
 
@@ -1437,7 +1515,7 @@ export default function CompareCampusesPage() {
         />
       )}
 
-      <div className="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm">
+      {/* <div className="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
           <button type="button" onClick={() => navigate(-1)}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-orange-500 transition-colors flex-shrink-0">
@@ -1457,9 +1535,29 @@ export default function CompareCampusesPage() {
             ))}
           </div>
         </div>
-      </div>
+      </div> */}
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+        {/* ── Sticky campus identity bar (Change 8) ── */}
+        <div className="sticky top-16 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8">
+          <div className="bg-white/90 backdrop-blur border-b border-slate-100 shadow-sm rounded-none">
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-6">
+              <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400 flex-shrink-0">Comparing:</span>
+              <div className="flex items-center gap-4 flex-wrap">
+                {campuses.map((c, i) => {
+                  const dotColors = ["bg-orange-500", "bg-slate-500", "bg-emerald-500"];
+                  return (
+                    <span key={c.id} className="flex items-center gap-1.5">
+                      <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${dotColors[i]}`} />
+                      <span className="text-xs font-semibold text-slate-700 truncate max-w-[140px]">{c.name}</span>
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
 
         <PriorityPicker
           campuses={campuses}
@@ -1481,7 +1579,22 @@ export default function CompareCampusesPage() {
           />
         </Section>
 
-        <Section title="Distance from You" icon={Navigation}>
+        <Section
+          title="Distance from You"
+          icon={Navigation}
+          headerExtra={
+            <>
+              <button type="button" onClick={requestLocation}
+                className="px-3 py-1 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors">
+                Use my GPS
+              </button>
+              <button type="button" onClick={() => setShowMapPicker(true)}
+                className="px-3 py-1 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 transition-colors">
+                Pick on map
+              </button>
+            </>
+          }
+        >
           <DistanceSection
             campuses={campuses}
             userCoords={userCoords}

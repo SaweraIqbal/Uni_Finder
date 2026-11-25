@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import authRoutes from "./features/auth/authRoutes.js";
@@ -28,6 +29,32 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+const studentUploadsDir = path.join(__dirname, "uploads", "students");
+const legacyStudentAvatarDirs = [
+  path.join(studentUploadsDir, "avatars"),
+  path.join(__dirname, "shared", "uploads", "students", "avatars"),
+];
+
+app.use("/uploads/students", (req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+
+  const currentAvatar = /^\/([a-zA-Z0-9_-]+)\/avatar\/(avatar\.(?:jpg|jpeg|png|webp))$/i.exec(req.path);
+  const legacyAvatar = /^\/avatars\/([a-zA-Z0-9_-]+_avatar\.(?:jpg|jpeg|png|webp))$/i.exec(req.path);
+  if (!currentAvatar && !legacyAvatar) return res.sendStatus(404);
+
+  const filePath = currentAvatar
+    ? path.join(studentUploadsDir, currentAvatar[1], "avatar", currentAvatar[2])
+    : legacyStudentAvatarDirs
+        .map((dir) => path.join(dir, legacyAvatar[1]))
+        .find((candidate) => fs.existsSync(candidate));
+  if (!filePath) return res.sendStatus(404);
+
+  return res.sendFile(filePath, { maxAge: 0 }, (error) => {
+    if (!error || res.headersSent) return;
+    res.sendStatus(error.statusCode === 404 ? 404 : 500);
+  });
+});
 
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
@@ -94,15 +121,6 @@ app.use("/api/student", studentProfileRoutes);
 app.use(
   "/uploads/hostels/photos",
   express.static(path.resolve("uploads/hostels/photos"))
-);
-
-// Student profile photos are public (safe — no PII, just photos)
-app.use(
-  "/uploads/students/avatars",
-  express.static(path.join(__dirname, "uploads", "students", "avatars"), {
-    maxAge: "1d",
-    etag: true,
-  })
 );
 
 // NOTE: /uploads/students/{userId}/ subdirs are intentionally NOT served as static.

@@ -22,13 +22,14 @@ function HostelCard({ hostel, onViewDetails }) {
   const genderBg = getGenderStyle(hostel.gender);
 
   return (
-    <article className="min-w-[280px] max-w-[280px] bg-white rounded-xl overflow-hidden border border-gray-100 hover:border-orange-200 hover:shadow-lg hover:shadow-orange-100/50 hover:-translate-y-1.5 transition-all duration-300 scroll-snap-align-start flex flex-col group">
+    <article className="min-w-[280px] max-w-[280px] bg-white rounded-xl overflow-hidden border border-gray-100 hover:border-orange-200 hover:shadow-lg hover:shadow-orange-100/50 hover:-translate-y-1.5 transition-all duration-500 scroll-snap-align-start flex flex-col group">
 
       <div className="relative h-44 overflow-hidden bg-slate-100">
         <img
           src={hostel.image}
           alt={hostel.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+// line 32
+className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-100 ease-out"
           loading="lazy"
         />
 
@@ -119,7 +120,17 @@ export default function HostelCarousel() {
 
   const scroll = (direction) => {
     if (trackRef.current) {
-      trackRef.current.scrollBy({ left: direction * 294, behavior: "smooth" });
+      const start = trackRef.current.scrollLeft;
+      const target = start + direction * 294;
+      const duration = 1200;
+      const startTime = performance.now();
+      const ease = (t) => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+      const step = (now) => {
+        const t = Math.min((now - startTime) / duration, 1);
+        trackRef.current.scrollLeft = start + (target - start) * ease(t);
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     }
   };
 

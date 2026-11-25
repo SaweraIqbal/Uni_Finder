@@ -9,17 +9,9 @@ import { useRef } from "react";
 import ProgressBar from "./ProgressBar";
 import { LEVELS } from "../../config/profileRequirements";
 import { uploadAvatar } from "../../api/studentProfile";
+import { fileUrl } from "../../shared/api/client";
 import { useAuth } from "../../features/auth/AuthContext.jsx";
 import { toast } from "react-toastify";
-
-const BASE = "http://localhost:5000";
-
-/** Build a full displayable URL for a photo (public path). */
-function photoSrc(url) {
-  if (!url) return null;
-  if (url.startsWith("http")) return url;
-  return `${BASE}${url}`;
-}
 
 export default function ProfileSummaryCard({ profile, completeness, onLevelChange, onAvatarSaved }) {
   const { updateUser } = useAuth();
@@ -32,8 +24,8 @@ export default function ProfileSummaryCard({ profile, completeness, onLevelChang
 
   // Priority: profile photo → signup avatar → generated initials
   const avatarSrc =
-    photoSrc(profile?.photo_url) ??
-    photoSrc(profile?.avatar_url) ??
+    fileUrl(profile?.photo_url) ??
+    fileUrl(profile?.avatar_url) ??
     `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=f97316&color=fff&size=300`;
 
   const handleAvatarChange = async (e) => {
@@ -53,7 +45,7 @@ export default function ProfileSummaryCard({ profile, completeness, onLevelChang
     if (!ok) { toast.error(data?.message || "Photo upload failed"); return; }
 
     // Update navbar avatar in AuthContext
-    updateUser({ avatar: `${BASE}${data.url}` });
+    updateUser({ avatar: fileUrl(data.url) });
     onAvatarSaved?.(data.url);
     toast.success("Profile photo updated");
   };

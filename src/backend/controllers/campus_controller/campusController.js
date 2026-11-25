@@ -293,6 +293,20 @@ export const listCampusesByUniversity = (req, res) => {
 };
 
 export const searchCampuses = async (req, res) => {
+  // Maps raw DB entryTest strings → the 8 UI filter labels
+  const normaliseEntryTest = (raw) => {
+    if (!raw) return null;
+    const v = raw.toLowerCase();
+    if (v === "none" || v.includes("no test") || v.includes("merit only")) return "No Test Required";
+    if (v.includes("ecat"))   return "ECAT";
+    if (v.includes("mdcat"))  return "MDCAT";
+    if (v.includes("etea"))   return "ETEA";
+    if (v.includes("lat"))    return "LAT";
+    if (v.includes("nts") || v.includes("nat")) return "NTS/NAT";
+    if (v.includes("sat"))    return "SAT Accepted";
+    // any "university test / aptitude / own / departmental" maps to University's Own
+    return "University's Own";
+  };
   const { city, university, program } = req.query;
 
   try {
@@ -354,13 +368,13 @@ export const searchCampuses = async (req, res) => {
          p.name          AS program_name,
          p.level         AS program_level,
          p.degree_type,
-         -- Extract numeric semester fee from the details JSON (stored as semester_fee key)
-         CAST(
-           NULLIF(
-             TRIM(JSON_UNQUOTE(JSON_EXTRACT(cp.details, '$.semester_fee'))),
-             'null'
-           ) AS UNSIGNED
+         -- Fee: structured seed stores under fees[0].amount; legacy seed under semester_fee
+         COALESCE(
+           CAST(NULLIF(TRIM(JSON_UNQUOTE(JSON_EXTRACT(cp.details, '$.fees[0].amount'))), 'null') AS UNSIGNED),
+           CAST(NULLIF(TRIM(JSON_UNQUOTE(JSON_EXTRACT(cp.details, '$.semester_fee'))),   'null') AS UNSIGNED)
          ) AS fee_numeric,
+         NULLIF(TRIM(JSON_UNQUOTE(JSON_EXTRACT(cp.details, '$.entryTest'))), 'null')                           AS entry_test,
+         CAST(NULLIF(TRIM(JSON_UNQUOTE(JSON_EXTRACT(cp.details, '$.eligibility[0].minPct'))), '') AS UNSIGNED) AS min_pct,
          cp.shifts       AS shift_label
        FROM campus_programs cp
        JOIN programs p ON p.id = cp.program_id
@@ -401,6 +415,8 @@ export const searchCampuses = async (req, res) => {
         level:       pr.program_level,
         degree_type: pr.degree_type,
         fee_numeric: pr.fee_numeric || 0,
+        entry_test:  pr.entry_test  || null,
+        min_pct:     pr.min_pct     || 0,
         shift_label: pr.shift_label,
       });
 
@@ -436,12 +452,14 @@ export const searchCampuses = async (req, res) => {
         }
       }
 
-      // Derive entry tests from program details already loaded (de-duplicate)
+      // Aggregate entry tests and minimum marks from program-level details
       const entryTestSet = new Set();
+      let minMarks = 0;
       for (const pr of programs) {
-        // The shift_label column carries the shifts; entry test is not in this query
-        // so we leave it to the client normaliser — field will come back as []
-        // (a follow-up migration can add an entry_tests summary column to campuses)
+        if (pr.entry_test && pr.entry_test !== "None") {
+          entryTestSet.add(normaliseEntryTest(pr.entry_test));
+        }
+        if (pr.min_pct > 0) minMarks = minMarks === 0 ? pr.min_pct : Math.min(minMarks, pr.min_pct);
       }
 
       // Has scholarship if the campus scholarships JSON is non-empty
@@ -455,7 +473,8 @@ export const searchCampuses = async (req, res) => {
         fee_max:      fees.max,
         fee:          fees.min,       // backward-compat alias
         shifts,                       // ["Morning", "Evening", ...]
-        entry_tests:  [],             // populated later when entry_tests col is added
+        entry_tests:  [...entryTestSet],
+        min_marks:    minMarks || 0,
         scholarship_available: (c.scholarships && c.scholarships !== "[]") ? true : undefined,
       };
     });

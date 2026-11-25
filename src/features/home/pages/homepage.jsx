@@ -890,7 +890,7 @@ function AdvancedFilters({ filters, setFilters, onResetAll, matchCount = 19 }) {
             <span>100%</span>
           </div>
           <p className="text-xs text-green-700 font-medium mt-1.5 flex items-center gap-1">
-            <span>{minMarksValue === 40 ? "All 19 campuses match" : `${matchCount} campuses match`}</span>
+            <span>{minMarksValue === 40 ? `All ${matchCount} campuses match` : `${matchCount} campuses match`}</span>
           </p>
         </div>
 
@@ -908,7 +908,15 @@ function AdvancedFilters({ filters, setFilters, onResetAll, matchCount = 19 }) {
             <div className="relative">
               <select
                 value={filters.minFee || ""}
-                onChange={(e) => setFilters((p) => ({ ...p, minFee: e.target.value }))}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setFilters((p) => ({
+                    ...p,
+                    minFee: val,
+                    // if new min > current max, clear max
+                    maxFee: p.maxFee && val && Number(val) >= Number(p.maxFee) ? "" : p.maxFee,
+                  }));
+                }}
                 className={`w-full appearance-none bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 pr-6 text-xs transition cursor-pointer focus:outline-none focus:border-orange-500 ${
                   !filters.minFee ? "text-slate-400" : "text-slate-700 font-medium"
                 }`}
@@ -930,7 +938,15 @@ function AdvancedFilters({ filters, setFilters, onResetAll, matchCount = 19 }) {
             <div className="relative">
               <select
                 value={filters.maxFee || ""}
-                onChange={(e) => setFilters((p) => ({ ...p, maxFee: e.target.value }))}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setFilters((p) => ({
+                    ...p,
+                    maxFee: val,
+                    // if new max < current min, clear min
+                    minFee: p.minFee && val && Number(val) <= Number(p.minFee) ? "" : p.minFee,
+                  }));
+                }}
                 className={`w-full appearance-none bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 pr-6 text-xs transition cursor-pointer focus:outline-none focus:border-orange-500 ${
                   !filters.maxFee ? "text-slate-400" : "text-slate-700 font-medium"
                 }`}
@@ -1342,34 +1358,51 @@ function CampusGrid({
           return false;
       }
 
-      // Show campuses whose minimum required marks <= student's marks.
+      // Marks: show campuses where the required minimum <= student's marks
       if (filters.minMarks && filters.minMarks > 40) {
-        if ((c.minMarksRequired || 0) > filters.minMarks) return false;
+        const req = c.minMarksRequired || 0;
+        if (req > 0 && req > filters.minMarks) return false;
       }
 
-      // fee_min is the cheapest program fee at this campus.
-      // fee_max is the most expensive program fee at this campus.
-      // A campus is included if ANY of its programs falls within the range.
-      if (filters.minFee && Number(filters.minFee) > 0) {
-        // exclude campuses whose most expensive program is still below the minimum
-        if (c.fee_max < Number(filters.minFee)) return false;
-      }
-      if (filters.maxFee && Number(filters.maxFee) > 0) {
-        // exclude campuses whose cheapest program already exceeds the maximum
-        if (c.fee_min > Number(filters.maxFee)) return false;
-      }
+      // Fee + Program (linked):
+      //   - no program selected  → fee range checked against campus-wide fee_min/fee_max
+      //   - program selected     → fee range checked only within the matched program(s)
+      const minFee = Number(filters.minFee) || 0;
+      const maxFee = Number(filters.maxFee) || 0;
+      const hasFeeFilter     = minFee > 0 || maxFee > 0;
+      const hasProgramFilter = selectedPrograms.length > 0;
 
-      if (filters.entryTests && filters.entryTests.length > 0) {
-        if (c.entryTests && c.entryTests.length > 0) {
-          const matchesTest = c.entryTests.some((test) => {
-            if (filters.entryTests.includes(test)) return true;
-            if (test === "University Own Test" && filters.entryTests.includes("University's Own")) return true;
-            if ((test === "NTS" || test === "NAT") && filters.entryTests.includes("NTS/NAT")) return true;
-            return false;
+      if (hasProgramFilter) {
+        const matchedProgs = (c.programObjects || []).filter((prog) =>
+          selectedPrograms.some((sel) => programMatchesToolbarLabel(prog, sel))
+        );
+        if (matchedProgs.length === 0) return false;
+
+        if (hasFeeFilter) {
+          const feeOk = matchedProgs.some((prog) => {
+            const fee = prog.fee_numeric || 0;
+            if (fee === 0) return true; // no fee data → don't exclude
+            if (minFee > 0 && fee < minFee) return false;
+            if (maxFee > 0 && fee > maxFee) return false;
+            return true;
           });
-          if (!matchesTest) return false;
+          if (!feeOk) return false;
         }
-        // If campus has no entry_tests data yet, don't exclude it
+      } else if (hasFeeFilter) {
+        if (minFee > 0 && c.fee_max < minFee) return false;
+        if (maxFee > 0 && c.fee_min > maxFee) return false;
+      }
+
+      // Entry test
+      if (filters.entryTests && filters.entryTests.length > 0) {
+        if (filters.entryTests.includes("No Test Required")) {
+          // pass if campus has no test data, or explicitly has "No Test Required"
+          const noTest = !c.entryTests || c.entryTests.length === 0 || c.entryTests.includes("No Test Required");
+          if (!noTest) return false;
+        } else if (c.entryTests && c.entryTests.length > 0) {
+          if (!c.entryTests.some((t) => filters.entryTests.includes(t))) return false;
+        }
+        // no entry_tests data yet → don't exclude
       }
 
       if (filters.hostel && filters.hostel !== "any") {
@@ -1378,15 +1411,6 @@ function CampusGrid({
 
       if (filters.scholarshipAvailable) {
         if (!c.scholarshipAvailable) return false;
-      }
-
-      // Uses fuzzy label matching via programMatchesToolbarLabel() instead of
-      // exact equality so "BS Computer Science (BSCS)" matches DB name "Computer Science".
-      if (selectedPrograms.length > 0) {
-        const hasProgram = (c.programObjects || []).some((prog) =>
-          selectedPrograms.some((selection) => programMatchesToolbarLabel(prog, selection))
-        );
-        if (!hasProgram) return false;
       }
 
       return true;
@@ -1609,9 +1633,6 @@ function CampusGrid({
               <h3 className="text-lg font-semibold text-gray-700 mb-1">
                 No campuses match your filters.
               </h3>
-              <p className="text-sm text-gray-400 mb-5">
-                Try widening your search criteria.
-              </p>
               <button
                 onClick={onResetAll}
                 className="px-5 py-2 text-sm font-semibold text-white bg-orange-500 rounded-lg hover:bg-orange-600 transition-all cursor-pointer"

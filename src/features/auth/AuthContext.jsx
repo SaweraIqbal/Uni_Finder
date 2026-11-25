@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { API } from "../../shared/api/client";
+import { API, fileUrl } from "../../shared/api/client";
 
 const AuthContext = createContext(null);
 
@@ -52,10 +52,8 @@ export const AuthProvider = ({ children }) => {
             username: u.username ?? parsed.username,
             assigned_id: u.assigned_id ?? parsed.assigned_id,
             avatar: u.avatar_url
-              ? (u.avatar_url.startsWith("http")
-                  ? u.avatar_url
-                  : `http://localhost:5000${u.avatar_url}`)
-              : parsed.avatar,
+              ? fileUrl(u.avatar_url)
+              : fileUrl(parsed.avatar),
           };
           setUser(merged);
           sessionStorage.setItem("user", JSON.stringify(merged));
@@ -86,11 +84,7 @@ export const AuthProvider = ({ children }) => {
         name: completeUser.name,
         username: completeUser.username,
         assigned_id: completeUser.assigned_id,
-        avatar: completeUser.avatar_url
-          ? (completeUser.avatar_url.startsWith("http")
-              ? completeUser.avatar_url
-              : `http://localhost:5000${completeUser.avatar_url}`)
-          : undefined,
+        avatar: fileUrl(completeUser.avatar_url),
       };
 
       setUser(finalUser);

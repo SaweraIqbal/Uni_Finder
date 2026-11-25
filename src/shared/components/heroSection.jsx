@@ -79,7 +79,7 @@ export default function HeroSection({ university, onCompare, isWishlisted, onWis
 
       <div className="relative z-10 h-full flex flex-col">
 
-        <div className="flex justify-end px-6 pt-5 gap-3">
+        {/* <div className="flex justify-end px-6 pt-5 gap-3">
           <button
             onClick={onCompare}
             className="
@@ -116,7 +116,7 @@ export default function HeroSection({ university, onCompare, isWishlisted, onWis
               aria-hidden="true"
             />
           </button>
-        </div>
+        </div> */}
 
         <div className="mt-auto">
           <div className="max-w-6xl mx-auto w-full px-6 pb-20">
