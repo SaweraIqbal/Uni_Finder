@@ -520,7 +520,7 @@ function FeeAndPrograms({ campuses, selectedProgram, onProgramChange }) {
   return (
     <div className="space-y-5">
       {/* Program search + picker */}
-      {/* <div className="space-y-2">
+      <div className="space-y-2">
         <div className="relative">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
@@ -564,7 +564,7 @@ function FeeAndPrograms({ campuses, selectedProgram, onProgramChange }) {
             })}
           </div>
         )}
-      </div> */}
+      </div>
 
       {/* Side-by-side comparison for the selected program */}
       {selectedProgram && selectedEntry && (
